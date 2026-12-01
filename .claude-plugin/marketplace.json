@@ -120,6 +120,12 @@
       "source": "./plugins/tidy",
       "category": "workflow",
       "tags": ["audit", "cleanup", "skills", "memory", "connectors", "desktop"]
+    },
+    {
+      "name": "atuin",
+      "source": "./plugins/atuin",
+      "category": "workflow",
+      "tags": ["atuin", "shell-history", "mcp", "subagents", "hooks", "terminal"]
     }
   ]
 }

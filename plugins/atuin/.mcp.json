@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "atuin": {
+      "type": "stdio",
+      "command": "atuin",
+      "args": ["mcp"]
+    }
+  }
+}

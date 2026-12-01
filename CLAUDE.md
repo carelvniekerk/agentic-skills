@@ -77,10 +77,17 @@ agentic-skills/
     │   ├── skills/           copyedit (references/english.md, german.md, ai-tells.md, ai-tells-de.md, scripts/prose-lint.py)
     │   ├── agents/           copyedit-reviewer.md
     │   └── evals/            trigger, effect and near-miss cases for copyedit
-    └── tidy/
+    ├── tidy/
+    │   ├── .claude-plugin/plugin.json
+    │   ├── skills/           tidy (references/checks.md, findings-schema.md, scripts/gather_local.py, build_page.py, assets/page.html)
+    │   └── evals/            trigger and near-miss cases for tidy
+    └── atuin/
         ├── .claude-plugin/plugin.json
-        ├── skills/           tidy (references/checks.md, findings-schema.md, scripts/gather_local.py, build_page.py, assets/page.html)
-        └── evals/            trigger and near-miss cases for tidy
+        ├── .mcp.json         the local atuin mcp server (stdio)
+        ├── skills/           history
+        ├── agents/           shell-history.md
+        ├── hooks/            hooks.json + atuin-guard.sh
+        └── tests/            acceptance.sh
 ```
 
 Every plugin directory is self-contained.
@@ -91,7 +98,7 @@ The authoring meta-skills live in the `meta` plugin like everything else, so the
 
 ---
 
-## The Seventeen Plugins
+## The Eighteen Plugins
 
 | Plugin           | Contains                                                                                                                   | Invoked as                     |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
@@ -112,6 +119,7 @@ The authoring meta-skills live in the `meta` plugin like everything else, so the
 | `desktop-dreamer` | dream: backs up the desktop app's memory store to a text file, then consolidates it and restores it on request. note: records a lesson from the user's feedback under `/notes/` with a recurrence count that dream weighs. Skill only, no agents or hooks, and whether the desktop app runs plugin hooks is unverified, so note fires from its description and a standing instruction in the user's preferences. dream also suggests changes to the user's instructions from recurring notes: it writes `/preferences.md` only on its own approval and gives wording for the app's personal preferences and CLAUDE.md files without writing them. Needs the `mcp__memory__` tools, so it does not work in the CLI | `/desktop-dreamer:dream`, `/desktop-dreamer:note` |
 | `writing` | copyedit: a deterministic prose lint with a compare mode, English and German references, English and German catalogues of AI tells, and a four-pass copyedit of finished client deliverables that ends only when the read-only `copyedit-reviewer` agent returns CLEAR. No hooks | `/writing:copyedit` |
 | `tidy` | tidy: audits a desktop setup in five parts (interface, memory and context, skills, connectors, scheduled tasks) and builds one dark checklist page. Memory, CLAUDE.md and rules changes come from a propose-only `dreaming:dream` run. Applies only ticked rows after a yes in chat. Skill only; depends on `dreaming` and `uv`; needs the desktop app's session tools | `/tidy:tidy` |
+| `atuin` | history, plus 1 Haiku agent (shell-history) and hooks: a PreToolUse guard that carries the permission policy for the Atuin tools, because a plugin cannot ship permission rules. Registers the local `atuin mcp` server in `.mcp.json`, which also connects it in the main session, because a plugin agent ignores `mcpServers`. Needs Atuin 18.25.1 or newer and `jq`, and it changes no Atuin setting. `history` runs the agent as a forked skill | `/atuin:history` |
 
 Plugin skills are **always** namespaced by the plugin name.
 The plugin's `name` field is therefore the slash prefix your future self types every day — keep it short.
@@ -223,7 +231,7 @@ Adding an explicit `version` pins the plugin to that string and installs stop up
 ## Bundled MCP Servers
 
 A plugin may ship an MCP server in `<plugin>/.mcp.json` at the plugin root.
-`hf` is the only one here that does, registering the official Hugging Face server:
+`hf` is the example here, registering the official Hugging Face server (`orchestration` and `atuin` ship local stdio servers too):
 
 ```json
 {

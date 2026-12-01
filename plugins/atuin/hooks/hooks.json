@@ -1,0 +1,18 @@
+{
+    "description": "Permission policy for the Atuin MCP tools. History lookups pass, captured output is read only inside the shell-history agent and only after the user agrees, and the thread and feedback tools are refused.",
+    "hooks": {
+        "PreToolUse": [
+            {
+                "matcher": "mcp__plugin_atuin_atuin__.*",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/atuin-guard.sh",
+                        "timeout": 10,
+                        "statusMessage": "checking the Atuin tool"
+                    }
+                ]
+            }
+        ]
+    }
+}

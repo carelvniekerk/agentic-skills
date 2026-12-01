@@ -27,6 +27,7 @@ For authoring conventions (plugin layout, frontmatter rules, semantic line break
 | `desktop-dreamer` | `dream`, `note`                                                                                                  | —                                          | —                                          |
 | `writing`        | `copyedit`                                                                                                                | `copyedit-reviewer`                        | —                                          |
 | `tidy`           | `tidy`                                                                                                                    | —                                          | —                                          |
+| `atuin`          | `history`                                                                                                                 | `shell-history`                            | `PreToolUse`                               |
 
 ### What each one does
 
@@ -39,7 +40,8 @@ Gathers environment and run-condition evidence, reads the code and the full term
 - **`config`** — project dotfile management through the [`dotset`](https://github.com/carelvniekerk/DotSet) CLI: `.gitignore`, `.uvgroups`, `.envrc`, `.cleanup`, `.skyignore`, `.rsync-exclude`.
 
 - **`hf`** — Hugging Face hub assistant: model and dataset profiles, prompt and chat templates, inference providers, licences, linked papers, and search for models suited to agentic or tool-use workloads.
-This is the only plugin here that bundles an MCP server — see [Hugging Face MCP](#hugging-face-mcp) below.
+It bundles the official Hugging Face MCP server, see [Hugging Face MCP](#hugging-face-mcp) below.
+`orchestration` and `atuin` bundle local stdio servers.
 
 - **`langchain`** — multi-agent architecture selection for LangChain and LangGraph.
 Argues for a single agent first, then maps constraints onto subagents, handoffs, skills, router, or a custom workflow, and delivers an architecture decision record with an explicit call and token cost model.
@@ -144,6 +146,14 @@ On the desktop app it also offers to run `/desktop-dreamer:dream` for the app's 
 After you type "go", tidy lists the ticked rows and applies them only after a yes in chat, and dream shows its own diff before it writes.
 It needs the `dreaming` and `uv` plugins and the desktop app's session and sidebar tools for chat and section changes, and its scripts run with `uv run --script` on Python 3.14.
 The scripts and the page were adapted from a third-party skill called detox, with its branding removed.
+
+- **`atuin`**: answers questions about your own terminal history from [Atuin](https://atuin.sh).
+The `shell-history` agent (Haiku) looks up how you ran a command before and why one you typed failed, and returns exact commands, dates, directories, exit codes and history IDs.
+`/atuin:history <question>` runs it by hand.
+The plugin registers the local `atuin mcp` server, so the server is also connected in the main session, because a plugin agent cannot carry its own `mcpServers`.
+A `PreToolUse` hook carries the permission policy, since a plugin cannot ship permission rules: `atuin_history` is allowed, `atuin_output` and `atuin_output_search` are refused in the main session and ask inside the agent, and the thread and feedback tools are refused.
+Reading captured output needs Atuin's daemon and `[output]` capture, which the plugin does not switch on, and anything the agent reads is sent to Anthropic.
+It needs Atuin 18.25.1 or newer and `jq`, and it makes no change to your Atuin settings.
 
 ## Install
 

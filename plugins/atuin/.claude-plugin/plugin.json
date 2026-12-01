@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "atuin",
+  "description": "Answers questions about the user's own terminal history from Atuin. A Haiku agent, shell-history, looks up how a command was run before and returns exact commands, dates, directories, exit codes and history IDs, and quotes captured error output when Atuin output capture is on. The plugin registers the local atuin mcp server, and a PreToolUse hook carries the permission policy: atuin_history is allowed, atuin_output and atuin_output_search are refused in the main session and ask inside the agent, and the thread and feedback tools are refused. Needs Atuin 18.25.1 or newer and jq.",
+  "author": {
+    "name": "Carel van Niekerk",
+    "email": "code@carelvniekerk.com",
+    "url": "https://github.com/carelvniekerk"
+  },
+  "homepage": "https://github.com/carelvniekerk/agentic-skills",
+  "repository": "https://github.com/carelvniekerk/agentic-skills",
+  "license": "MIT",
+  "keywords": ["atuin", "shell-history", "mcp", "subagent", "hooks", "terminal"]
+}
