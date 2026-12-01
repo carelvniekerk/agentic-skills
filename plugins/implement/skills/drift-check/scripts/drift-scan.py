@@ -87,8 +87,11 @@ NOT_A_PATH = re.compile(r"[\s*<>{}$|]|://|^[-~/@]")
 IDENTIFIER = re.compile(r"^[A-Za-z_]\w*$")
 BACKTICK = re.compile(r"`([^`\n]+)`")
 AC_ROW = re.compile(r"^\|\s*(AC-\d+)\s*\|", re.MULTILINE)
-PY_TEST_ID = re.compile(r"\bdef\s+test_ac_(\d+)")
-JS_TEST_ID = re.compile(r"""\b(?:it|test)(?:\.\w+)?\s*\(\s*["'`]AC-(\d+)""")
+# A test may cover several criteria, so the name carries a run of IDs:
+# test_ac_1_ac_2_... in Python and "AC-1 AC-2 ..." in TypeScript.
+PY_TEST_ID = re.compile(r"\bdef\s+test_((?:ac_\d+_?)+)")
+JS_TEST_ID = re.compile(r"""\b(?:it|test)(?:\.\w+)?\s*\(\s*["'`]((?:AC-\d+[\s,]*)+)""")
+ID_NUMBER = re.compile(r"(?i)ac[-_](\d+)")
 DESIGN_DIR_HINT = re.compile(
     r"design\s+(?:dir(?:ectory)?|documents?|docs)[^`\n]*`([^`\n]+)`",
     re.IGNORECASE,
@@ -476,8 +479,8 @@ def test_ids(files: list[str], root: Path) -> set[str]:
     ids: set[str] = set()
     for rel in files:
         text = (root / rel).read_text(encoding="utf-8", errors="replace")
-        ids.update(f"AC-{n}" for n in PY_TEST_ID.findall(text))
-        ids.update(f"AC-{n}" for n in JS_TEST_ID.findall(text))
+        for run in PY_TEST_ID.findall(text) + JS_TEST_ID.findall(text):
+            ids.update(f"AC-{n}" for n in ID_NUMBER.findall(run))
     return ids
 
 

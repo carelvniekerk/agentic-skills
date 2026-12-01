@@ -265,6 +265,22 @@ check "scan: clean design is reported CLEAR" true "$([[ "$(<"$ERR")" == *"CLEAR"
 scan_in "$DRIFT/clean" "$DRIFT/does-not-exist.md"
 check "scan: exit 2 on an error that is not a finding" 2 "$RC"
 
+# One test may cover several criteria, so every ID in its name counts
+make_drift_repo "$DRIFT/multi"
+printf 'def test_ac_1_ac_2_empty_and_negative():\n    pass\n' >"$DRIFT/multi/tests/acceptance/test_cart.py"
+printf "it(\"AC-1 AC-2 handles both\", () => {});\n" >"$DRIFT/multi/tests/acceptance/cart.test.ts"
+scan_in "$DRIFT/multi"
+check "scan: a Python test named for two criteria covers both" 0 "$(kinds UNTESTED)"
+check "scan: multi-ID test names add no ORPHAN" 0 "$(kinds ORPHAN)"
+cat >"$DRIFT/multi/tests/acceptance/test_cart.py" <<'PY'
+def test_ac_1_empty():
+    pass
+PY
+sed -i.bak 's#  - tests/acceptance/test_cart.py#  - tests/acceptance/test_cart.py\n  - tests/acceptance/cart.test.ts#' "$DRIFT/multi/docs/design/cart.md"
+rm "$DRIFT/multi/docs/design/cart.md.bak"
+scan_in "$DRIFT/multi"
+check "scan: a TypeScript test named for two criteria covers the second" 0 "$(kinds UNTESTED)"
+
 # Status filter
 make_drift_repo "$DRIFT/status"
 sed -i.bak 's/^status: implemented/status: draft/' "$DRIFT/status/docs/design/cart.md"
