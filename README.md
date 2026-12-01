@@ -82,8 +82,8 @@ The interview and the lenses are adapted from the Elephant-Goldfish Model (Apach
 `architecture-design` picks module boundaries and dependency direction and picks a design pattern only when a named force justifies it, with the language idiom checked first.
 For TypeScript it designs for `strict` mode by default and knows the Node and MERN layouts, including MVC, which it treats as background: it surveys an existing MVC codebase and never proposes MVC for a new design unless you ask.
 When you name a ticket, `architecture-design` reads it in Phase 0 and asks only for the gaps.
-A read-only architecture reviewer checks the draft for up to three rounds, and the skill then ends at a human approval gate.
-`implement` writes acceptance tests from the design, has a test reviewer check them for up to three rounds, locks them with a hook, implements in the main session and runs three read-only reviewers (tests, code, architecture) in a clean context for up to three rounds.
+A read-only architecture reviewer checks the draft once, with one extra round only on stated grounds, and the skill then ends at a human approval gate.
+`implement` writes a lean set of acceptance tests from the design, has a test reviewer check them once, locks them with a hook, implements in the main session and runs read-only reviewers for code and architecture, and for tests when tests changed, in a clean context for one round by default. Briefs name files instead of pasting them, and a re-check goes only to the reviewer whose area a significant fix changed.
 When a loop succeeds, `implement` sets the design's `status` to `implemented` and lists the acceptance test files under `tests:` in its frontmatter.
 `drift-check` then compares implemented designs with the code.
 A script (`drift-scan.py`) runs the checks a tool can run: backticked paths and identifiers that no longer exist, acceptance criteria with no test whose name carries the ID, test IDs that no criterion names, and the design's import-linter, dependency-cruiser or Biome boundary check when the project has the tool.

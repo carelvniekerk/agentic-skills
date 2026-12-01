@@ -3,15 +3,15 @@ name: drift-reviewer
 description: Reviews one implemented design document against the code it describes, in a clean context that sees only the brief, and reports where the design and the code now disagree. Takes the design, the deterministic scanner's findings for it and the paths of the code it references. Returns a verdict with BLOCKING and MINOR findings and says what it could not judge. Read-only. Spawned by implement:drift-check for designs the scanner flagged or whose referenced files changed, and not for reviewing a new design, a diff or the tests of a change.
 tools: Read, Grep, Glob, mcp__savvy-progress__step
 model: sonnet
-effort: high
-maxTurns: 30
+effort: medium
+maxTurns: 20
 color: orange
 ---
 
 ## Progress reporting
 
-Right after reading the brief, call `mcp__savvy-progress__step` with `total` (your plan in 3-8 steps) and `done: 0`.
-Call it again with the new `done` and a few-word `note` as each step finishes, and end with `done` equal to `total`.
+Call `mcp__savvy-progress__step` twice and no more: with `total: 1` and `done: 0` right after reading the brief, and with `done: 1` when you return the verdict.
+Each call is a turn, so do not report intermediate steps.
 If the tool is not available, skip reporting silently.
 The calls only draw a progress bar, so leave them out of your returned result.
 

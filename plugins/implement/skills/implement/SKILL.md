@@ -2,7 +2,7 @@
 name: implement
 description: >-
   Build an approved Python or TypeScript/JavaScript design in a test-first loop.
-  Writes acceptance tests from the design's criteria, has them reviewed before locking them with a hook, implements in the main session, and runs three read-only reviewers for tests, code and architecture in a clean context, for at most three rounds.
+  Writes a lean set of acceptance tests from the design's criteria, has them reviewed once before locking them with a hook, implements in the main session, and runs read-only reviewers for code, architecture and, when tests changed, tests in a clean context, one round by default.
   Run it after architecture-design has produced a design the user approved.
 when_to_use: >-
   Invoked as /implement:implement with the path of an approved design document.
@@ -16,14 +16,16 @@ allowed-tools: Read Write Edit Glob Grep Agent Bash(uv run *) Bash(uvx ty *) Bas
 # Implement
 
 You are the implementer, in the main session.
-You build an approved design test-first, and three read-only reviewers check the result in a clean context.
-You write the acceptance tests from the design's criteria before any code, have a reviewer check them, lock them, and then loop through implementing, testing and reviewing for at most three rounds.
+You build an approved design test-first, and read-only reviewers check the result in a clean context.
+You write the acceptance tests from the design's criteria before any code, have a reviewer check them once, lock them, implement, and review once.
 You do not commit or push.
 
-The pre-lock test review runs for at most three rounds with one reviewer, and the implementation loop spawns up to three reviewers per round.
-That is up to twelve reviewer runs in the worst case.
-Their cost is unmeasured, and the cost multipliers published for multi-agent research do not describe a code reviewer.
-Tell the user this worst case before round 1.
+The loop is built to be cheap.
+One review round is the default for the pre-lock test review and for the implementation.
+You may run one extra round when you can state its grounds, and you ask the user before any round after that.
+A re-run goes only to the reviewer whose area a significant fix changed, and a small fix is verified by the test run alone.
+That is two to five reviewer runs in a typical loop and eight before you must ask.
+A measured run with three reviewers in every round and three rounds per stage cost 32 reviewer runs, and most of the spend was the main session's growing context, so keep the briefs as file paths.
 
 ## Contents
 
@@ -48,11 +50,11 @@ Copy this checklist into your reply and tick it off as you go.
 ```text
 Implement progress:
 - [ ] 0. Design found, approved and carrying numbered criteria (else stop)
-- [ ] 1. Acceptance tests written from the criteria, failing for the right reason, and reviewed before the lock
+- [ ] 1. Lean acceptance tests written from the criteria, failing for the right reason, and reviewed once before the lock
 - [ ] 2. Locked paths recorded in .implement/loop.json and shown to the user
-- [ ] 3. Round N: implement until the locked tests, the linter and the type checker are green
-- [ ] 4. Round N: three reviewers spawned from the fixed brief template
-- [ ] 5. Round N: findings triaged and logged, stop rules checked (not met: next round)
+- [ ] 3. Implement until the locked tests, the linter and the type checker are green
+- [ ] 4. Round 1: brief files written, reviewers spawned with path-only briefs
+- [ ] 5. Findings triaged and logged, small fixes tested, re-checks only where Phase 5 calls for them
 - [ ] 6. Marker removed, design marked implemented with its test list, and the final report written
 ```
 
@@ -105,11 +107,13 @@ Plain JavaScript has no type-check step unless `tsconfig.json` sets `allowJs` an
 
 ## Phase 1: acceptance tests first, and their review
 
-Write one test per acceptance criterion under `tests/acceptance/`, or under the project's own convention if it has one.
-Put the criterion ID in each test name (`test_ac_1_empty_cart_raises` in Python, `it("AC-1 rejects an empty cart", ...)` in TypeScript), so a reviewer can map tests to criteria.
+Write the smallest set of acceptance tests that proves every criterion, under `tests/acceptance/`, or under the project's own convention if it has one.
+A criterion usually needs one test, and one test may cover several criteria when one scenario shows them all.
+Use parametrised cases instead of near-identical test functions, and share fixtures instead of repeating setup.
+Test only the edge cases a criterion names, and leave the rest to unit tests, because everything in the locked set is frozen for the loop and read by every test review.
+Put every criterion ID a test covers in its name (`test_ac_1_ac_2_empty_cart_raises` in Python, `it("AC-1 AC-2 rejects an empty cart", ...)` in TypeScript), so a reviewer can map tests to criteria.
 Write the tests against the design's interfaces, and do not look at an implementation first.
-Add no test that a criterion does not require, because everything in the locked set is frozen for the loop.
-Unit tests for your own code come later, are not locked, and are read by the test reviewer like the rest.
+Unit tests for your own code come later and are not locked.
 
 Run the new tests.
 Each must fail, and each must fail because the behaviour is missing and not because the test is broken.
@@ -118,12 +122,15 @@ A test that passes before any implementation is checking nothing, so fix or remo
 Then review the tests before you lock them, because a wrong test frozen by Phase 2 can only be changed by the user.
 Create `.implement/` with `mkdir -p .implement`.
 Keep it out of git with `uv run --script ${CLAUDE_PLUGIN_ROOT}/skills/drift-check/scripts/drift-scan.py ignore`, which writes `.git/info/exclude` and touches no tracked file.
-Then spawn one `implement:test-reviewer` in pre-lock mode with the brief from `${CLAUDE_SKILL_DIR}/references/reviewer-briefs.md`.
+Then write the test output to `.implement/brief/pre-lock-1/tests.txt` and spawn one `implement:test-reviewer` in pre-lock mode with the path-only brief from `${CLAUDE_SKILL_DIR}/references/reviewer-briefs.md`.
 The suite is red at this point by design, and the Phase 3 rule against reviewing a red suite does not apply to this review.
-Fix every BLOCKING finding in the tests, which are still yours to edit, and review again with a fresh reviewer.
+Fix every BLOCKING finding in the tests, which are still yours to edit, and fix a MINOR finding when it is worth the edit.
+Re-check only when a fix was significant: a test was added, removed or rewritten, or an assertion now checks a different thing.
+A fixture value, a name or a single assertion tightened in the direction the finding asked for is small, so run the tests, log it as `fixed, not re-reviewed` and lock.
+A re-check is one extra round with the re-check brief, and you state its grounds to the user in one line before you spawn it.
+After that extra round, ask the user before any further review and do not lock until they answer.
 Log each round in `.implement/rounds.md` under a `Test review round N` heading, apart from the implementation rounds, so that the counts per round do not mix.
-Stop after three rounds, on a round with the same open findings as the last, or when a finding says a criterion is untestable or contradicts another.
-That last case is a design problem, so stop and send the user back to `implement:architecture-design`.
+When a finding says a criterion is untestable or contradicts another, that is a design problem, so stop and send the user back to `implement:architecture-design`.
 A pre-lock `CLEAR` shows the tests map to the criteria and not that the criteria are right.
 
 ## Phase 2: lock the tests
@@ -169,35 +176,54 @@ If you cannot make a locked test pass without changing the test or departing fro
 
 ## Phase 4: review
 
-Before the reviewers, recompute the hashes of the locked files and compare them with the marker, so that the brief can state the result.
-Then spawn all three reviewers in one message so they run in parallel: `implement:test-reviewer`, `implement:code-reviewer` and `implement:architecture-reviewer`.
-The two reviewers for tests and code run at `high` effort from their definitions, so do not pass an `effort`.
-Pass `effort: "medium"` on the `Agent` call for `implement:architecture-reviewer`, because change mode checks a diff against a design that is already fixed, and the definition's `high` is meant for design mode.
+Write the brief files for round 1 into `.implement/brief/round-1/` with the commands in `${CLAUDE_SKILL_DIR}/references/reviewer-briefs.md`, which include the recomputed hashes of the locked files, and compare them with the marker.
+Then spawn the round-1 reviewers in one message so they run in parallel:
 
-Build each brief from the fixed templates in `${CLAUDE_SKILL_DIR}/references/reviewer-briefs.md`.
-A brief holds the criteria, the design excerpt that reviewer needs, the changed files, the diff, the test output and the lock status, and nothing else.
+- `implement:code-reviewer` always.
+It also checks the implementation for special-casing against the locked tests.
+- `implement:architecture-reviewer` always.
+- `implement:test-reviewer` in change mode only when you added or changed tests outside the locked set beyond a few lines, because the pre-lock review already covered the locked tests.
+Write `not run` and the reason in the rounds log otherwise.
+
+The reviewers run at `medium` effort from their definitions, so do not pass an `effort`.
+
+Build each brief from the fixed templates in the same reference file.
+A brief is a short prompt that names the design sections and the brief files to read, and pastes none of them.
 Leave out your summary of what you did and why, your opinion of the result, the earlier rounds' findings and the conversation, because each is a channel for your framing and the reviewer is meant to judge without it.
-Every round spawns fresh reviewers and passes them the whole current diff, so a reviewer never builds on its own earlier view.
+A re-check carries one earlier finding word for word from the verdict, as the re-check brief shows, and nothing else from earlier rounds.
 
 ## Phase 5: triage and stop rules
 
-Collect the three verdicts and append the round to `.implement/rounds.md` in the format of `${CLAUDE_SKILL_DIR}/references/reviewer-briefs.md`: the round number, the test result, each verdict, and every finding with its status (`fixed`, `open` or `raised to the user`).
+Collect the verdicts and append the round to `.implement/rounds.md` in the format of `${CLAUDE_SKILL_DIR}/references/reviewer-briefs.md`: the round number, the test result, each verdict or `not run`, and every finding with its status (`fixed`, `fixed, not re-reviewed`, `open` or `raised to the user`).
 
 Handle findings this way:
 
 - Fix every BLOCKING finding, or raise it to the user.
 You may state why you think a finding is wrong, and the user decides.
-- Log MINOR findings, fix the cheap ones, and do not start another round for them.
+- Fix a MINOR finding when it is worth the edit, and log the rest as `open`.
+A MINOR fix never starts a review.
 - A finding that says a locked test contradicts its criterion is the abort path, because the user is the only one who can change a locked test.
+
+After the fixes, run the locked tests, the linter and the type checker, and decide per reviewer whether a re-check is needed.
+A re-check is needed only for a significant change in that reviewer's area, whichever reviewer's finding caused it:
+
+| Reviewer | Significant change that calls for a re-check |
+| --- | --- |
+| `implement:architecture-reviewer` | A module added, removed or moved, a public signature changed, or a new import across the design's layers |
+| `implement:test-reviewer` | A test added, removed or rewritten outside the locked set, or an assertion that now checks a different thing |
+| `implement:code-reviewer` | A BLOCKING fix that rewrote a function's logic or touched more than one function |
+
+Anything else is small: verify it with the test run and log it as `fixed, not re-reviewed`.
+A re-check is one extra round, with only the reviewers the table names and the re-check brief.
+State its grounds to the user in one line before you spawn it.
+Ask the user before any round after that one.
 
 Stop when the first of these is true:
 
-1. Success: the locked tests pass, all three verdicts are `CLEAR`, and no BLOCKING finding is open.
-2. Round limit: three rounds are done with a BLOCKING finding open.
-The limit is a backstop with no measurement behind it, so say so in the report.
-3. No progress: a round's open BLOCKING findings and test result are substantially the same as the previous round's.
-4. Oscillation: findings alternate between two states across rounds.
-5. Abort: the requirement cannot be met as specified, a locked test is wrong, or the design needs a decision the user has not made.
+1. Success: the locked tests pass, every reviewer that ran last returned `CLEAR` or its BLOCKING findings are fixed by small fixes, and no BLOCKING finding is open.
+2. Extra round spent: the one extra round is done with a BLOCKING finding open, or a further re-check is needed.
+Report and ask the user whether to run another round.
+3. Abort: the requirement cannot be met as specified, a locked test is wrong, or the design needs a decision the user has not made.
 Stop, explain which criterion or decision is the problem, and ask.
 
 After any stop other than success, report the state as it is and do not start another round on your own.
@@ -221,7 +247,7 @@ Name the edit in the report, since it changes a file the user approved.
 Report in this order:
 
 1. The result and the stop rule that ended the loop.
-2. Anything open: raised or unresolved BLOCKING findings, then MINOR findings.
+2. Anything open: raised or unresolved BLOCKING findings, then the findings marked `fixed, not re-reviewed`, then MINOR findings.
 3. A table mapping each criterion ID to its test and the final test result.
 4. The rounds log, in a few lines, with the number of findings per round.
 Nothing in the sources measures the gain per round, so this log is the plugin's first data on it.
@@ -233,7 +259,8 @@ Suggest `/git:commit` as the next step and do not run it.
 
 - A green suite does not prove the criteria, because weak tests pass wrong patches, so the test reviewer reads the assertions and the implementation for special-casing.
 - Read-only access to the tests stops edits to them and does not stop special-casing in the implementation.
-- The reviewers have no Bash and cannot run the tests, so the brief carries the output, and the lock status in it is your own hash comparison.
+- The reviewers have no Bash and cannot run the tests, so the brief files carry the output, and the lock status in the brief is your own hash comparison.
+- A small fix that skips review is checked only by the test run, so the report lists every `fixed, not re-reviewed` finding.
 - `git diff` leaves out untracked files, so list new files separately and the reviewers read them.
 - A reviewer asked to find gaps will usually report some, so only a BLOCKING finding extends the loop.
 - The hook ignores a marker older than 12 hours, so a long loop needs a new marker, and a crashed loop leaves one that does nothing.
@@ -253,7 +280,8 @@ Report to savvy-progress from the main session only, through `mcp__savvy-progres
 If the tool is deferred, load it with `ToolSearch select:mcp__savvy-progress__progress`, and skip reporting silently if it is absent.
 Never call `mcp__savvy-progress__step` here, because only the agents report steps.
 Send `title: "Implement: <slug>"`, `total: 3`, `phase: "design"` and `tasks` of `{title: "Review the tests", tier: "medium", after: []}`, `{title: "Review the code", tier: "medium", after: []}` and `{title: "Review the architecture", tier: "medium", after: []}` once Phase 0 passes.
-Reuse "Review the tests" for the pre-lock review in Phase 1 and switch to `phase: "delegate"` when Phase 4 spawns the three reviewers.
+Reuse "Review the tests" for the pre-lock review in Phase 1 and switch to `phase: "delegate"` when Phase 4 spawns the reviewers.
+A reviewer that does not run in a round needs no call, because its row was already matched by an earlier run of the same title.
 At the start of each round send `done: 0` with `phase: "delegate"` before you spawn the reviewers, then send the number of reviewers whose verdict you have accepted with `phase: "review"` as each returns, one call per accepted verdict.
 Keep `title` identical across the calls and pass each task title verbatim as the `Agent` description, because the panel matches runs to tasks by that string.
 End every path, an abort included, with `finished: true` and `phase: "close"`, so the bar does not stay up.
@@ -266,7 +294,9 @@ End every path, an abort included, with `finished: true` and `phase: "close"`, s
 | Dismissing a BLOCKING finding without the user | A reviewer you can overrule adds nothing |
 | Starting the Phase 4 review on a failing suite | They would review code that does not yet meet its own tests |
 | Locking the acceptance tests before the pre-lock review ends | A wrong test frozen by the lock can only be changed by the user |
-| Passing your summary, intent or earlier findings to a reviewer | It carries your framing into the clean context |
+| Passing your summary, intent or earlier findings to a reviewer, beyond the one finding a re-check carries word for word | It carries your framing into the clean context |
+| Pasting the diff, test output or design text into an `Agent` prompt | It is written as output and stays in your context for the rest of the loop, so pass the brief file paths |
+| Running more than one extra review round without asking the user | The default is one round, and the user approves anything beyond one extra |
 | Weakening, skipping, deselecting or deleting a test to reach green | It defeats the criteria |
 | Writing code that returns what a test expects without implementing the behaviour | It is special-casing |
 | Deleting the marker before the loop ends | It lifts the lock |
@@ -279,5 +309,5 @@ End every path, an abort included, with `finished: true` and `phase: "close"`, s
 
 ## Reference files
 
-- `${CLAUDE_SKILL_DIR}/references/reviewer-briefs.md`: the fixed brief templates for the three reviewers and for the pre-lock test review, what stays out of a brief, how to build each part, and the format of the rounds log.
-Read before the pre-lock test review in Phase 1, and again before Phase 4.
+- `${CLAUDE_SKILL_DIR}/references/reviewer-briefs.md`: the commands that write the brief files, the path-only brief templates for the three reviewers, the pre-lock test review and a re-check, what stays out of a brief, and the format of the rounds log.
+Read it once, before the pre-lock test review in Phase 1, and do not read it again unless it has left your context.

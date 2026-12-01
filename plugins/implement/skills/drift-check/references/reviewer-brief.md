@@ -44,5 +44,5 @@ Decide where this implemented design and the code now disagree: scanner findings
 ## Files to read
 <referenced files and test files, one path per line>
 
-Progress reporting: before any other work, call mcp__savvy-progress__step with total (your plan in 3-8 steps) and done: 0 and call it again with done and a few-word note as each step finishes. It only draws a progress bar.
+Progress reporting: call mcp__savvy-progress__step twice, with total: 1 and done: 0 now and done: 1 when you return. It only draws a progress bar.
 ```

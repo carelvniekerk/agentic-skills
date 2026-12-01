@@ -100,7 +100,7 @@ Spawn one `implement:drift-reviewer` per chosen design, all in one message so th
 Use the brief in `${CLAUDE_SKILL_DIR}/references/reviewer-brief.md`.
 It holds the design document verbatim, the scanner's entry and findings for that design and the referenced file paths.
 Leave out why the code changed, your summary and your opinion, because the reviewer is meant to judge as a fresh reader.
-Do not pass an `effort` override, because the agent definition sets `effort: high`.
+Do not pass an `effort` override, because the agent definition sets `effort: medium`.
 
 A reviewer cannot ask you anything, so a `BLOCKED` verdict for a missing brief part means you fix the brief and spawn a new one.
 A `BLOCKED` verdict for BLOCKING findings is a result, so report it.

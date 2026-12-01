@@ -74,5 +74,5 @@ Leave implementation detail out, so the criterion survives a change of structure
 ## What the implement skill reads
 
 The implement skill reads the acceptance criteria, the structure, the boundary checks, the pattern decisions and the unverified requirements.
-It writes its acceptance tests from the criteria, builds to the structure, and gives the three reviewers the design excerpt that each needs.
+It writes its acceptance tests from the criteria, builds to the structure, and points each reviewer at the design sections it needs.
 A design without numbered criteria cannot be built through that loop, so the skill stops and asks for them.

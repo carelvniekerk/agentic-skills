@@ -3,7 +3,7 @@ name: architecture-design
 description: >-
   Design the architecture of a Python or TypeScript/JavaScript feature or system, including MERN and Node APIs, and write a design document with testable acceptance criteria, ending at a human approval gate.
   Chooses module boundaries and dependency direction, and chooses a design pattern only when a named force justifies it, checking the language idiom first.
-  A read-only architecture reviewer in a clean context checks the draft for up to three rounds before the human sees it.
+  A read-only architecture reviewer in a clean context checks the draft once before the human sees it, with one extra round only on stated grounds.
   Use when the user asks to design, architect or structure something before building it, which design pattern fits a problem, how to split a codebase into modules, or for an ADR or a design document ahead of implementation, even if they do not say "architecture".
 when_to_use: >-
   Trigger phrases: "design this", "architecture for", "how should I structure", "which design pattern", "should I use a factory", "draft an ADR", "design doc before we build", "module boundaries for", "review this design", "design a MERN app", "structure this Express API", "MVC or service layer", "how should I lay out this Node backend".
@@ -21,9 +21,9 @@ The skill covers Python and TypeScript/JavaScript, and Phase 0 fixes the languag
 The text below describes the Python rules, and `${CLAUDE_SKILL_DIR}/references/typescript.md` holds the TypeScript and JavaScript counterparts, including the MERN and MVC layout.
 The document goes to `<design dir>/<slug>.md`, where the design directory comes from the project's `CLAUDE.md` and defaults to `docs/design/`.
 
-A read-only reviewer, `implement:architecture-reviewer` in design mode, checks the draft before you present it, for at most three rounds.
-That is up to three reviewer runs, and their cost is unmeasured.
-Tell the user this worst case before the first round.
+A read-only reviewer, `implement:architecture-reviewer` in design mode, checks the draft once before you present it.
+You may run one extra round when you can state its grounds, and you ask the user before any round after that.
+Read each reference file only when the phase that names it needs it, because every file you read stays in your context for the rest of the session.
 
 Choosing no pattern at all is a successful outcome.
 A pattern needs a force that is present in this requirement now, and a design with no such force says so.
@@ -58,7 +58,7 @@ Design progress:
 - [ ] 3. Modules, dependency direction and ports chosen
 - [ ] 4. Every pattern candidate put through the gate (no named force: reject)
 - [ ] 5. Design written with acceptance criteria that can be tested
-- [ ] 6. Draft reviewed by implement:architecture-reviewer in design mode, findings triaged and logged in the design, stop rules checked
+- [ ] 6. Draft reviewed once by implement:architecture-reviewer in design mode, findings triaged, extra round only on stated grounds, log written into the design
 - [ ] 7. Presented, and stopped for the user's approval
 ```
 
@@ -130,12 +130,14 @@ If an agent reports a coverage gap or an unindexed repository, carry that into t
 Name the forces: what varies, what must stay stable, what hurts today.
 A force is a conflict, such as a new variant arriving against a stable client, and a preference is not one.
 Give each quality attribute that matters a measurable target and name the trade-off it forces.
-Use the ISO/IEC 25010 vocabulary as a checklist of attributes, and read `${CLAUDE_SKILL_DIR}/references/architecture-checks.md` for what a reviewer can and cannot check from each.
+Use the ISO/IEC 25010 vocabulary as a checklist of attributes.
+Read the quality-attribute section of `${CLAUDE_SKILL_DIR}/references/architecture-checks.md` only when you are unsure whether a reviewer can check an attribute you are setting a target for.
 A quality attribute without a target stays out of the criteria and goes under unverified requirements.
 
 ## Phase 3: structure
 
-Read `${CLAUDE_SKILL_DIR}/references/architecture-checks.md` before this phase.
+Read the section of `${CLAUDE_SKILL_DIR}/references/architecture-checks.md` you need when the design adds a package, a layer or a boundary check, and skip the file for a change inside existing modules.
+Find the section with Grep on its heading, and do not read the whole file.
 Choose the packages, assign each to a layer, and draw every dependency towards the domain.
 In Python, define ports as `typing.Protocol` where a boundary needs one, and build concrete classes in one composition root.
 Use the `src` layout for a package.
@@ -146,7 +148,8 @@ Do not set numeric limits for coupling or cohesion, since the evidence behind su
 
 ## Phase 4: the pattern gate
 
-Read `${CLAUDE_SKILL_DIR}/references/patterns.md` before this phase.
+Skip this phase, and the file, when no pattern is under consideration, and record that in the design's pattern table.
+When one is, read only its row in `${CLAUDE_SKILL_DIR}/references/patterns.md`, found with Grep on the pattern's name, and the section on when not to apply a pattern.
 For each pattern you consider, run the gate in this order, and stop at the first failure:
 
 1. Name the force in this requirement that the pattern resolves.
@@ -173,27 +176,31 @@ Create the design directory with `mkdir -p` if it does not exist, and read any e
 ## Phase 6: review the design
 
 Read `${CLAUDE_SKILL_DIR}/references/design-review-brief.md` before this phase.
-Spawn one `implement:architecture-reviewer` per round with the fixed brief from that file.
-The reviewer's definition sets `effort: high`, which is what design mode wants, so do not pass an `effort` override here.
-The brief holds the design document verbatim, the repository path and the `Language:` line, and leaves out your summary, your reasoning, your opinion of the design and the earlier rounds' findings, because the reviewer is meant to judge the document as a reader would.
-Every round spawns a fresh reviewer.
+Spawn one `implement:architecture-reviewer` with the fixed brief from that file, and do not pass an `effort`, because the definition's `medium` is enough.
+The brief names the design file by path with the repository path and the `Language:` line, and pastes nothing.
+It leaves out your summary, your reasoning and your opinion of the design, because the reviewer is meant to judge the document as a reader would.
+Keep the review log out of the design file until the review ends, so the reviewer never reads earlier findings in it.
 
 Handle the verdict this way:
 
 - Fix every BLOCKING finding in the document with Edit, or keep the design and state why in the log for the user.
 You may not mark a BLOCKING finding as resolved by dismissing it, because the user decides at the gate.
-- Log MINOR findings, fix the cheap ones, and do not start another round for them.
+- Fix a MINOR finding when it is worth the edit and log the rest, and never start a round for one.
 - A finding that the requirement is ambiguous or that two requirements conflict is not yours to settle.
 Stop the loop and ask the user.
 
-Append each round to the design's `Design review` section, in the format of the reference file, so the user reads it at the gate.
+A BLOCKING fix that edits a sentence, a table row or one criterion is small: log it as `fixed, not re-reviewed` and go to the gate.
+A fix that changes a module, the dependency direction, a pattern decision or several criteria is significant and may justify one extra round.
+That extra round spawns a fresh reviewer with the re-check brief, and you state its grounds to the user in one line before you spawn it.
+Ask the user before any round after that one.
+
+When the review ends, write every round into the design's `Design review` section, in the format of the reference file, so the user reads it at the gate.
 Stop at the first of these:
 
-1. Success: the verdict is `CLEAR`, or only MINOR findings remain.
-2. Round limit: three rounds are done with a BLOCKING finding open.
-The limit is a backstop with no measurement behind it.
-3. No progress or oscillation: the open BLOCKING findings are substantially the same as the previous round's, or alternate between two states.
-4. Abort: the requirement itself needs a decision from the user.
+1. Success: the verdict is `CLEAR`, only MINOR findings remain, or every BLOCKING finding is fixed by a small fix.
+2. Extra round spent: the one extra round is done with a BLOCKING finding open, or a further round is needed.
+Present the design and ask whether to run another round.
+3. Abort: the requirement itself needs a decision from the user.
 
 After any stop other than success, present the design with the open findings first and do not start another round on your own.
 A `CLEAR` verdict does not show the design is sound, because the reviewer shares your model and may share your blind spots [Guessing].
@@ -240,7 +247,8 @@ End every path, an abort included, with `finished: true` and `phase: "close"`, s
 | Setting numeric coupling or cohesion limits as if the evidence supported them | No source read gives a threshold for a single change |
 | Overwriting an existing design document without reading it and asking | It destroys the user's earlier decisions |
 | Writing outside the design directory | The skill's only output is the design document |
-| Passing your summary, intent or earlier findings to the reviewer | It carries your framing into the clean context |
+| Passing your summary, intent or earlier findings to the reviewer, beyond the one finding a re-check carries word for word | It carries your framing into the clean context |
+| Pasting the design into the `Agent` prompt | It is written as output and stays in your context, so pass the path |
 | Dismissing a BLOCKING finding without the user | A reviewer you can overrule adds nothing |
 | Starting another review round after a stop other than success | The loop's limits are the user's safeguard |
 | Treating a `CLEAR` design review as approval | Only the user approves the design |
@@ -249,10 +257,10 @@ End every path, an abort included, with `finished: true` and `phase: "close"`, s
 ## Reference files
 
 - `${CLAUDE_SKILL_DIR}/references/patterns.md`: the 23 patterns with the force that justifies each, its cost, the Python idiom to check first and an evidence tag, plus when not to apply a pattern and the gaps in the sources.
-Read before Phase 4.
+Read only the row of a pattern under consideration in Phase 4, found with Grep.
 - `${CLAUDE_SKILL_DIR}/references/architecture-checks.md`: dependency direction, coupling and cohesion, decision records, quality attributes, fitness functions and Python practice, with what a reviewer can check from a diff.
 The language-neutral sections apply to TypeScript too.
-Read before Phase 3.
+Read only the section you need in Phase 2 or 3, found with Grep on its heading.
 - `${CLAUDE_SKILL_DIR}/references/typescript.md`: the TypeScript and JavaScript counterpart of the Python rules: the idiom to check first per pattern, ports and the composition root, project layouts including MERN with MVC as background only, boundary checks with Biome import patterns or dependency-cruiser, and JavaScript notes.
 Read in Phase 0 when the language is TypeScript or JavaScript.
 - `${CLAUDE_SKILL_DIR}/references/design-template.md`: the design document structure and the acceptance criteria format.
