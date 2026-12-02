@@ -2,3 +2,5 @@
 
 # claude plugin eval output
 plugins/*/evals/results/
+
+!.claude/settings.local.json
