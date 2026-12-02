@@ -2,6 +2,7 @@
 
 Every subagent frontmatter field, and the rules for tools, models, permissions, preloaded skills, MCP servers, hooks, memory and isolation.
 Checked against <https://code.claude.com/docs/en/sub-agents> on 2026-10-02.
+Additions through Claude Code 2.1.334 come from the changelog and the same page, read on 2026-12-02.
 
 ## Contents
 
@@ -39,20 +40,21 @@ A plugin agent with no `name` or broken YAML still loads, under its filename.
 
 | Field | Meaning |
 | --- | --- |
-| `name` | Unique identifier, passed to hooks as `agent_type`. The filename need not match, and `:` is reserved for plugin scoping |
+| `name` | Unique identifier, passed to hooks as `agent_type`. The filename need not match, and `:` is reserved for plugin scoping. A name longer than 256 characters is ignored |
 | `description` | When Claude should delegate. Required |
 | `tools` | Comma-separated string or YAML list. Omitted means every tool available to subagents. If nothing in the list resolves, the agent usually fails to launch |
 | `disallowedTools` | Tools removed from the inherited or listed pool. A specifier such as `Bash(git push *)` still removes the whole tool |
 | `model` | `sonnet`, `opus`, `haiku`, `fable`, a full model ID, or `inherit` |
 | `permissionMode` | `default`, `acceptEdits`, `auto`, `dontAsk`, `bypassPermissions`, `plan`, or `manual` as an alias for `default`. Ignored on plugin agents |
 | `maxTurns` | Agentic turn limit, after which the output returns marked partial and can be resumed |
-| `skills` | Skills whose full content is injected at startup |
+| `skills` | Skills whose full content is injected at startup, at most 32 |
+| `autoCompactWindow` | A plain integer that sets the context size at which the agent compacts. No effect when the whole session runs with `--agent` (2.1.296) |
 | `mcpServers` | Server names to reuse, or inline server definitions. Ignored on plugin agents |
 | `hooks` | Hooks that run while the agent runs. Ignored on plugin agents |
 | `memory` | `user`, `project` or `local` persistent memory |
 | `background` | `true` keeps the agent in the background even when Claude asks for the foreground |
 | `omitClaudeMd` | `true` launches without the user, project and local CLAUDE.md files. Ignored under `--agent` |
-| `effort` | `low`, `medium`, `high`, `xhigh` or `max`, overriding the session's level where the model supports it |
+| `effort` | `low`, `medium`, `high`, `xhigh` or `max`, overriding the session's level where the model supports it. The `Agent` tool also takes a per-call `effort` parameter (2.1.292) |
 | `isolation` | `worktree` runs the agent in a temporary git worktree |
 | `color` | `red`, `blue`, `green`, `yellow`, `purple`, `orange`, `pink` or `cyan` |
 | `initialPrompt` | First user turn when the agent runs as the main session under `--agent`. Ignored on plugin agents |
@@ -62,7 +64,8 @@ There is no `preloaded-skills`, `permissions` or `allowed-tools` field: preloadi
 
 ## Plugin agents
 
-Plugin agents ignore `hooks`, `mcpServers`, `permissionMode` and `initialPrompt`, and nothing warns about it.
+Plugin agents ignore `hooks`, `mcpServers`, `permissionMode` and `initialPrompt`, and nothing warns about it, although `claude --debug` now names unrecognised frontmatter fields (2.1.296).
+Before 2.1.288 a plugin agent spawned by name also ignored its own prompt, `tools`, `disallowedTools` and `effort`, so an agent tested on an older build did not run as written.
 Put hooks in `<plugin>/hooks/hooks.json` and servers in `<plugin>/.mcp.json`, where they apply whenever the plugin is enabled.
 To keep those fields on one agent, the user has to copy the file into `.claude/agents/` or `~/.claude/agents/`.
 

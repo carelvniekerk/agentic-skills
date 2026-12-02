@@ -44,6 +44,9 @@ When the listing overflows, Claude Code drops descriptions from the least-invoke
 - Shorten the description and front-load the key use case.
 - Set rarely used skills to `"name-only"` in `skillOverrides`.
 - Raise the budget with `skillListingBudgetFraction` (for example `0.02`), or a fixed character count in `SLASH_COMMAND_TOOL_CHAR_BUDGET`, and the per-entry cap with `skillListingMaxDescChars`.
+- A pushy description costs listing budget, and a skill that goes unused is the first to lose its description, so a skill can enter a loop of being used less because it is cut.
+Check `/skill-doctor` for never-invoked skills before widening many descriptions.
+- After editing a skill in a running session, `/reload-skills` sends only the new or changed skills to the model, and `/status` lists agent, skill and command files that failed to load.
 - Run `/doctor` for the listing's cost and largest contributors, `/skill-doctor` for each skill's cost and use, and `/context` for the listing's size after the budget.
 
 ## The skill stops being followed

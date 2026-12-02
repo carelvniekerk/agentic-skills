@@ -35,7 +35,8 @@ A session that wrote the skill still holds the reasoning behind it, which hides 
 | Description tuning for any skill | The `skill-creator` plugin's optimisation loop |
 
 `skillOverrides` does not apply to plugin skills.
-`claude plugin eval` and skill-creator use different case formats, and neither reads the other's files.
+`claude plugin eval` and the marketplace copy of skill-creator use different case formats, `prompt.md` case folders against `evals/evals.json`.
+The newer copy that Anthropic syncs into `~/.claude/skills/synced/` writes the `claude plugin eval` layout, so check which copy is installed before assuming either.
 
 ## Writing cases
 
@@ -63,6 +64,11 @@ evals/
 `prompt.md` frontmatter rejects unknown keys.
 The useful fields are `description`, `tags`, `runs` (default 3), `model`, `max_turns` (default 10, set it generously because hitting it lowers the score), `timeout_seconds` (default 300) and `allowed_tools`.
 `plugins: ["../.."]` points a case at its plugin when auto-detection fails.
+
+A case may add a `case.yaml` (`schema_version: "1.1"`, `name`, `context.scaffold_script`, `context.history_file`, `context.add_dirs` and an `execution` block) for setup that a prompt cannot carry.
+`evals/mocks/<server>/<tool>.md` fakes an MCP tool for a run, and `--mocks record|off` and `--allow-real-servers` control mocking.
+Both are newer than the rest of this file, so read `claude plugin eval --help` and <https://code.claude.com/docs/en/plugin-evals> before relying on them.
+Eval needs Claude Code 2.1.269 or later and git 2.31 or later.
 
 ```markdown
 ---
@@ -120,6 +126,7 @@ The judge defaults to Haiku, and `--judge-model sonnet` gives steadier verdicts 
 The report shows `WITH`, `W/OUT` and `Δ` per case.
 Graders on the `Skill` tool, and any marked `arm: with-only`, are reported as indicators and left out of the score, so the two arms stay comparable.
 
+- To read a clean trigger rate, run with `--ablation none`, or read the with-arm indicator, because the two-arm score leaves `Skill` graders out.
 - A case that scores 1.0 in both arms shows that the skill is not what made it pass.
 - A failing Skill grader with `Δ` near zero means the description does not trigger on that phrasing.
 - A passing Skill grader with a negative `Δ` points at the judge before the skill.
@@ -135,7 +142,10 @@ To compare two versions of a skill, copy the old plugin directory aside before e
 ## skill-creator
 
 `claude plugin install skill-creator@claude-plugins-official` installs Anthropic's skill-creator.
-It keeps cases in `evals/evals.json` inside the skill, runs each case in a subagent with and without the skill, grades assertions, aggregates pass rate, time and tokens into `benchmark.json`, and opens a review viewer for the user's feedback.
+The marketplace copy keeps cases in `evals/evals.json` inside the skill.
+The synced copy writes one case folder per test (`prompt.md`, `case.yaml`, `graders/`) and names workspace directories after the case.
+Its scripts expect the layout of the copy they ship with, so run them from that copy.
+It runs each case in a subagent with and without the skill, grades assertions, aggregates pass rate, time and tokens into `benchmark.json`, and opens a review viewer for the user's feedback.
 It also does blind A/B comparison between two versions.
 Use it for iterating on one skill inside a conversation, and `claude plugin eval` for a suite you keep and re-run.
 

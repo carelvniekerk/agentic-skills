@@ -5,6 +5,7 @@ Features to reach for only when the plain instructions in `SKILL.md` are not eno
 ## Contents
 
 - Dynamic context injection
+- Other ways a skill loads
 - Forked subagents
 - Path-scoped activation
 - Granting and restricting tools
@@ -48,6 +49,16 @@ A command that a deny rule matches aborts the invocation, and outside auto mode 
 - `disableSkillShellExecution: true` replaces each command with `[shell command execution disabled by policy]`, and synced claude.ai skills never run injected commands locally.
 
 If a command is slow or has side effects, let Claude run it through `Bash` instead, so the user sees it happen.
+
+A `PreSkillShellCommand` hook (2.1.332) runs before each injected command and can only block it.
+`PreToolUse` does not fire for these commands, so a guard on `Bash` does not cover them.
+Use `meta:create-hook` to write one.
+
+## Other ways a skill loads
+
+- MCP servers can serve skills (beta, 2.1.332), listed as `server:skill`.
+- `/loop` and scheduled tasks ask before running a skill that sets `allowed-tools` or `hooks` (2.1.325).
+- A nested `.claude/skills` directory loads only from the folder the session started in.
 
 ## Forked subagents
 

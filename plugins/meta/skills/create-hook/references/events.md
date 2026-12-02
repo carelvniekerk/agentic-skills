@@ -21,6 +21,7 @@ Read the reference itself for full input schemas, including per-tool `tool_input
 | `InstructionsLoaded` | A CLAUDE.md or `.claude/rules/*.md` file loads, at start or lazily | `session_start`, `nested_traversal`, `path_glob_match`, `include`, `compact` | No |
 | `UserPromptSubmit` | A prompt is submitted, before Claude sees it | None | Yes |
 | `UserPromptExpansion` | A typed command or skill expands into a prompt | Command name | Yes |
+| `PreSkillShellCommand` | Before each `` !`cmd` `` a skill injects (2.1.332). `PreToolUse` does not fire for these | Check the reference | Yes, block only |
 | `MessageDisplay` | Assistant text is displayed | None | No, display-only |
 | `PreToolUse` | Before a tool call runs | Tool name | Yes |
 | `PermissionRequest` | A tool call needs a permission decision | Tool name | Yes, JSON only |
@@ -51,6 +52,10 @@ Read the reference itself for full input schemas, including per-tool `tool_input
 | `SessionEnd` | The session terminates | `clear`, `resume`, `logout`, `prompt_input_exit`, `other` | No |
 
 `PreToolUse` and `PostToolUse` do not fire for `EndConversation` calls.
+`UserPromptSubmit` runs before a skill or command expands (2.1.299), so a skill's own `UserPromptSubmit` hook first fires on the following prompt, and `UserPromptExpansion` is the event that sees the expansion.
+Hooks that match `Bash` also run on `Monitor` commands, and an `if` condition can name `Monitor(tail *)` (2.1.314).
+Each source may register at most 1,024 hooks per session, and a matcher is at most 16,384 characters (2.1.304).
+The table row for `PreSkillShellCommand` is from the changelog and the hooks page, and the page's end was not read, so check its matcher and handler types there.
 
 ## Matcher rules
 

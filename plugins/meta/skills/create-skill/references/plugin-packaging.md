@@ -43,6 +43,16 @@ Keep it short.
 A plugin name cannot be `claude`, `anthropic`, `anthropics`, `claude-code` or `claude-mods`, cannot start with `claude-`, `anthropic-`, `anthropics-` or `cc-plugin-`, and cannot put "official" beside "claude" or "anthropic".
 Name the plugin for what it does.
 
+Manifest fields added since October 2026, from <https://code.claude.com/docs/en/plugins-reference> and the changelog:
+
+- `engines["claude-code"]` is a semver range, and a plugin outside it is neither installed nor loaded (2.1.323).
+- `optionalDependencies` installs dependencies with the plugin but lets the user disable them separately (2.1.331).
+- `dependencies` also accepts `{ name, marketplace, version }` objects.
+- `network.hosts` declares the hosts a plugin uses and enforces nothing (2.1.328).
+- `experimental` holds `themes`, `monitors` and `evals`, whose shape may change, and `experimental.evals` overrides the eval directory.
+- The top-level `agent` setting is deprecated and warns at startup and in `validate` (2.1.323).
+- An unknown top-level key is stripped and the plugin still loads, while an unknown key inside `userConfig`, `channels`, `lspServers` or `monitors` is an error.
+
 ## Choosing a plugin
 
 Put a skill in the plugin that matches its primary function, not the language it touches.
@@ -70,6 +80,9 @@ claude plugin validate .                          # marketplace manifest
 claude plugin validate plugins/<plugin>           # plugin manifest
 claude plugin validate plugins/<plugin>/skills    # skill frontmatter
 ```
+
+`validate --strict` turns warnings into failures, so keep it out of a pre-commit hook for a repository that omits `version` on purpose.
+Since 2.1.333 `validate` also prints a Runs list.
 
 `validate` checks schema and syntax.
 It does not check that a `source` path exists or that the skill behaves, so confirm with an install and with the evaluation in `evaluation.md`.

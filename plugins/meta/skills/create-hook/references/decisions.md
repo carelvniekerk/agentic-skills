@@ -48,6 +48,7 @@ On `PreToolUse` the call then proceeds, while on `PreModelSwitch` a timeout bloc
 | `PermissionRequest` | Not honoured. Use `decision.behavior` |
 | `UserPromptSubmit` | Blocks the prompt so it never reaches Claude |
 | `UserPromptExpansion` | Blocks the expansion |
+| `PreSkillShellCommand` | Blocks the injected command. It can only block, and `ask`, `defer` and `updatedInput` count as deny |
 | `Stop`, `SubagentStop` | Keeps Claude or the subagent working, with stderr as the reason |
 | `TeammateIdle` | Keeps the teammate working |
 | `TaskCreated` | Rolls back the task |
@@ -110,6 +111,7 @@ On `PreToolUse` the call then proceeds, while on `PreModelSwitch` a timeout bloc
 ```
 
 - `allow` skips the permission prompt, except for actions no mode auto-approves.
+Since 2.1.323 and 2.1.325 an `allow` no longer decides the call when the permission check that follows fails, so re-test any policy hook that relied on `allow` alone.
 `AskUserQuestion` and `ExitPlanMode` need `updatedInput` alongside `allow`.
 - `deny` blocks the call and shows the reason to Claude.
 - `ask` prompts the user, shows the reason to the user only, and forces a prompt even in auto mode.

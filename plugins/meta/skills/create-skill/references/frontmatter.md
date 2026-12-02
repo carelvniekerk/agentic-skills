@@ -30,7 +30,7 @@ Write `true` and `false`, which every version accepts.
 
 | Field | What it does | Spec field |
 | --- | --- | --- |
-| `name` | Command name. Lowercase letters, digits and hyphens, at most 64 characters. In a plugin it sets the part after `<plugin>:` | Yes, required, must match the directory |
+| `name` | Command name. Lowercase letters, digits and hyphens, at most 64 characters (Claude Code ignores a name past 256, but claude.ai and the API enforce 64). In a plugin it sets the part after `<plugin>:` | Yes, required, must match the directory |
 | `description` | What the skill does and when to use it. The triggering signal | Yes, required, 1-1,024 characters |
 | `when_to_use` | Extra trigger phrases appended to `description`. The two share the 1,536-character listing cap | No |
 | `argument-hint` | Autocomplete hint such as `[issue-number]` | No |
@@ -111,6 +111,8 @@ A backslash gives a literal dollar sign (`\$1.00`), but it does not escape the `
 - Outside a plugin, a skill named `anthropic-skills` or starting with `anthropic-skills:` does not load.
 - The platform pages forbid "anthropic" and "claude" in a skill `name`, and XML tags.
 Claude Code may not enforce this, but claude.ai and the API do, so avoid both words.
+- `computer-use` is reserved on a Mac with computer use turned on.
+- `package_skill.py` and skill-creator's `quick_validate.py`, which serve uploads, also reject `<` or `>` in `description` and a name with a leading, trailing or doubled hyphen, so replace the placeholders of a copied template before using them.
 - Plugin names have their own reserved list, given in `plugin-packaging.md` in this directory.
 
 When two skills share a name, enterprise beats personal and personal beats project.

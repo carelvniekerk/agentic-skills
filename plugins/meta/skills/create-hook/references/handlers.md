@@ -25,8 +25,12 @@ Checked against <https://code.claude.com/docs/en/hooks> on 2026-10-02.
 | `type` | `command`, `http`, `mcp_tool`, `prompt` or `agent` |
 | `if` | One permission rule, such as `Bash(git *)` or `Edit(*.ts)`, honoured only on `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest` and `PermissionDenied`. On other events a handler with `if` never runs |
 | `timeout` | Seconds before cancelling. Defaults are 600 for `command`, `http` and `mcp_tool`, 30 for `prompt` and 60 for `agent`. The command default drops to 30 on `UserPromptSubmit`, `PreModelSwitch` and `PostModelSwitch`, and to 10 on `MessageDisplay`. `SessionEnd` hooks share a 1.5-second budget unless a longer `timeout` raises it, up to 60 seconds |
+| `onFailure` | `block` makes a hook that errors or times out block the action instead of proceeding. Accepted on `command` and `http` (2.1.295), SDK callbacks (2.1.317) and `mcp_tool` (2.1.328) |
 | `statusMessage` | Spinner text while the hook runs |
 | `once` | Remove the hook after its first successful run. Honoured only in skill frontmatter |
+
+At most 12 prompt and agent hooks run per event and 24 per session, and a `prompt` or `agent` hook honours `model`, including aliases such as `haiku`.
+A guard that must fail closed needs `onFailure: "block"`, because a timeout otherwise lets the call proceed.
 
 `if` holds exactly one rule, with no `&&`, `||` or list syntax, so each extra condition needs its own handler.
 A file pattern such as `Edit(src/**)` matches only `src` in the working directory, and `Edit(**/src/**)` matches it at any depth.
