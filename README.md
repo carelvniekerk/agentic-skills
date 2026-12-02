@@ -25,7 +25,7 @@ For authoring conventions (plugin layout, frontmatter rules, semantic line break
 | `implement`      | `ticket`, `architecture-design`, `implement`, `drift-check`                                                                   | `test-reviewer`, `code-reviewer`, `architecture-reviewer`, `drift-reviewer` | `PreToolUse`, `SessionStart` |
 | `dreaming`       | `dream`, `note`                                                                                                           | `dreamer`                                  | `SessionStart`, `UserPromptSubmit`, `PreToolUse` |
 | `desktop-dreamer` | `dream`, `note`                                                                                                  | —                                          | —                                          |
-| `writing`        | `copyedit`                                                                                                                | `copyedit-reviewer`                        | —                                          |
+| `writing`        | `copyedit`, `review`                                                                                                      | `copyedit-reviewer`, `document-reviewer`   | —                                          |
 | `tidy`           | `tidy`                                                                                                                    | —                                          | —                                          |
 | `atuin`          | `history`                                                                                                                 | `shell-history`                            | `PreToolUse`                               |
 
@@ -135,6 +135,10 @@ The apply and revert paths and the apply path of `note` cannot be tested by `cla
 It reports the weak points it did not fix before the changes it made, and it never adds claims or changes a commitment.
 The checks are the lint, the comparison and the diff.
 The skill then ends only when `writing:copyedit-reviewer`, a read-only agent in a clean context, returns `CLEAR` on whether any edit changed a claim, a number, a commitment or the strength of a statement.
+`/writing:review` runs before the copyedit.
+It briefs `writing:document-reviewer`, a read-only Opus agent at high effort, to review the document for inconsistent figures and terms, unsupported claims, logic gaps, overcommitment and confidentiality risks, drafting residue, unclear reading, sections with no content and formatting.
+The skill checks each finding against the file and writes a numbered checklist to `docs/review-<slug>-YYYY-MM-DD.md`, which the user and the session work through by number.
+The reviewer never declares a document clear, and the skill edits the document only for the numbers the user picks.
 The trigger, effect and near-miss cases are in `plugins/writing/evals`.
 
 ---

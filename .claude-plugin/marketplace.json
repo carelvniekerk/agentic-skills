@@ -102,7 +102,7 @@
       "name": "writing",
       "source": "./plugins/writing",
       "category": "writing",
-      "tags": ["writing", "copyedit", "proofreading", "consulting", "german", "style"]
+      "tags": ["writing", "review", "copyedit", "proofreading", "consulting", "german", "style"]
     },
     {
       "name": "tidy",
