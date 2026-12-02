@@ -25,8 +25,3 @@ Structured question tools are allowed where the answer is a pick among known opt
 
 Because no upstream text is copied, no Apache-licensed text is redistributed with this plugin.
 If upstream text is ever copied here, add the Apache-2.0 licence text to this file, keep the upstream copyright and SPDX headers, and mark each changed file as changed.
-
-## Elephant-Goldfish Model as a plugin dependency
-
-The `implement` plugin also declares the upstream plugin as a dependency, and the marketplace lists it as `egm` with a `github` source pinned to the commit above.
-It is installed unmodified from upstream and is not vendored here, so no upstream file is copied into this repository by that route.

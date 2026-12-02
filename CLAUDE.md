@@ -21,7 +21,7 @@ agentic-skills/
     ├── debug/
     ├── config/
     ├── hf/
-    ├── langchain/
+    ├── langgraph/
     ├── research/
     │   ├── .claude-plugin/plugin.json
     │   ├── skills/           deep-research, literature-review, peer-review, …
@@ -106,7 +106,7 @@ The authoring meta-skills live in the `meta` plugin like everything else, so the
 | `debug`          | bug-discovery                                                                                                              | `/debug:bug-discovery`         |
 | `config`         | dotset                                                                                                                     | `/config:dotset`               |
 | `hf`             | hf + bundled Hugging Face MCP server                                                                                       | `/hf:hf`                       |
-| `langchain`      | langgraph-multi-agent-architect                                                                                            | `/langchain:langgraph-…`       |
+| `langgraph`      | langgraph-multi-agent-architect                                                                                            | `/langgraph:langgraph-…`       |
 | `research`       | deep-research, external-research, literature-review, source-comparison, eli5, tldr, paper-draft, peer-review, paper-code-audit + 4 agents; depends on `writing`, and the five deliverable skills end in `writing:copyedit` | `/research:deep-research`      |
 | `python-quality` | secrets-guard, fix-on-write, turn-gate — hooks only, no skills or agents                                                    | nothing; hooks fire on events  |
 | `nodejs-quality` | secrets-guard, fix-on-write, turn-gate: hooks only, no skills or agents                                                     | nothing; hooks fire on events  |
@@ -114,11 +114,11 @@ The authoring meta-skills live in the `meta` plugin like everything else, so the
 | `uv`             | uv-redirect, launch-manifest — hooks only, no skills or agents                                                             | nothing; hooks fire on events  |
 | `orchestration`  | delegate, setup + 3 Haiku agents (repo-map and call-sites on a code graph, api-docs) + hooks: Bash gate, Stop check, session context | `/orchestration:setup`         |
 | `meta`           | create-skill, create-hook, create-agent, create-instructions                                                               | `/meta:create-skill`           |
-| `implement`      | ticket, architecture-design, implement, drift-check + 4 read-only reviewer agents (tests, code, architecture, drift) + hooks: test lock, SessionStart drift gate; depends on `orchestration`, `egm` (Google, pinned by SHA in the marketplace), `python-quality` and `nodejs-quality` | `/implement:ticket`, `/implement:architecture-design` |
+| `implement`      | ticket, architecture-design, implement, drift-check + 4 read-only reviewer agents (tests, code, architecture, drift) + hooks: test lock, SessionStart drift gate; depends on `orchestration`, `python-quality` and `nodejs-quality` | `/implement:ticket`, `/implement:architecture-design` |
 | `dreaming`       | dream, note + 1 agent (dreamer, writes only to a staging directory) + hooks: SessionStart gate that starts the agent in the current session, UserPromptSubmit nudge after a rejection, an interrupt or preference wording, PreToolUse staging guard. note records a lesson with a recurrence count; dream weighs the counts and works on native auto memory, the project's CLAUDE.md and `.claude/rules/`, and the global `~/.claude/CLAUDE.md`, which it changes only on approval, the global file always in its own question | `/dreaming:dream`, `/dreaming:note` |
 | `desktop-dreamer` | dream: backs up the desktop app's memory store to a text file, then consolidates it and restores it on request. note: records a lesson from the user's feedback under `/notes/` with a recurrence count that dream weighs. Skill only, no agents or hooks, and whether the desktop app runs plugin hooks is unverified, so note fires from its description and a standing instruction in the user's preferences. dream also suggests changes to the user's instructions from recurring notes: it writes `/preferences.md` only on its own approval and gives wording for the app's personal preferences and CLAUDE.md files without writing them. Needs the `mcp__memory__` tools, so it does not work in the CLI | `/desktop-dreamer:dream`, `/desktop-dreamer:note` |
 | `writing` | copyedit: a deterministic prose lint with a compare mode, English and German references, English and German catalogues of AI tells, and a four-pass copyedit of finished client deliverables that ends only when the read-only `copyedit-reviewer` agent returns CLEAR. No hooks | `/writing:copyedit` |
-| `tidy` | tidy: audits a desktop setup in five parts (interface, memory and context, skills, connectors, scheduled tasks) and builds one dark checklist page. Memory, CLAUDE.md and rules changes come from a propose-only `dreaming:dream` run. Applies only ticked rows after a yes in chat. Skill only; depends on `dreaming` and `uv`; needs the desktop app's session tools | `/tidy:tidy` |
+| `tidy` | tidy: audits a desktop setup in five parts (interface, memory and context, skills, connectors, scheduled tasks) and builds one dark checklist page. Memory, CLAUDE.md and rules changes come from a propose-only `dreaming:dream` run. Applies only ticked rows after a yes in chat. Skill only; has no plugin dependencies, needs the `uv` binary on `PATH`, and uses `dreaming:dream` or `desktop-dreamer:dream` when either is installed; needs the desktop app's session tools | `/tidy:tidy` |
 | `atuin` | history, plus 1 Haiku agent (shell-history) and hooks: a PreToolUse guard that carries the permission policy for the Atuin tools, because a plugin cannot ship permission rules. Registers the local `atuin mcp` server in `.mcp.json`, which also connects it in the main session, because a plugin agent ignores `mcpServers`. Needs Atuin 18.25.1 or newer and `jq`, and it changes no Atuin setting. `history` runs the agent as a forked skill | `/atuin:history` |
 
 Plugin skills are **always** namespaced by the plugin name.
@@ -276,8 +276,7 @@ Each `source` is a path from the **repository root**, so it carries the `./plugi
 }
 ```
 
-Relative sources keep every plugin inside this one repository, with one exception: `egm` is Google's Elephant-Goldfish Model, listed with a `github` source pinned by `sha` so that `implement` can depend on it by name.
-Bump the SHA by hand and read the upstream diff each time.
+Relative sources keep every plugin inside this one repository.
 That is what makes the marketplace work from a private repo and avoids a second repository per plugin.
 
 **Do not set `metadata.pluginRoot`.**

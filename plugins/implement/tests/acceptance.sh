@@ -442,9 +442,7 @@ check "git: manifest depends on implement" '["implement"]' "$(jq -c '.dependenci
 check "git: manifest has no version field" null "$(jq -r '.version // "null"' "$ROOT/../git/.claude-plugin/plugin.json")"
 
 # --- whole plugin ------------------------------------------------------------
-check "manifest: dependencies" '["orchestration","egm","python-quality","nodejs-quality"]' "$(jq -c '.dependencies' "$ROOT/.claude-plugin/plugin.json")"
-check "marketplace: egm is pinned by SHA" true \
-  "$(jq -e '.plugins[] | select(.name == "egm") | .source | (.source == "github" and (.sha | test("^[0-9a-f]{40}$")))' "$ROOT/../../.claude-plugin/marketplace.json" >/dev/null && echo true || echo false)"
+check "manifest: dependencies" '["orchestration","python-quality","nodejs-quality"]' "$(jq -c '.dependencies' "$ROOT/.claude-plugin/plugin.json")"
 check "marketplace: every implement dependency is listed" "" \
   "$(for d in $(jq -r '.dependencies[]' "$ROOT/.claude-plugin/plugin.json"); do jq -e --arg d "$d" '.plugins[] | select(.name == $d)' "$ROOT/../../.claude-plugin/marketplace.json" >/dev/null || echo "$d"; done)"
 check "manifest: no version field" null "$(jq -r '.version // "null"' "$ROOT/.claude-plugin/plugin.json")"

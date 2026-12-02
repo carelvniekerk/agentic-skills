@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
-  "name": "langchain",
+  "name": "langgraph",
   "description": "Multi-agent architecture selection for LangChain and LangGraph. Argues for a single agent first, then maps constraints onto subagents, handoffs, skills, router, or a custom workflow — delivering an architecture decision record with an explicit call and token cost model plus a minimal scaffold.",
   "author": {
     "name": "Carel van Niekerk",

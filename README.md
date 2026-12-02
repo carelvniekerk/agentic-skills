@@ -14,7 +14,7 @@ For authoring conventions (plugin layout, frontmatter rules, semantic line break
 | `debug`          | `bug-discovery`                                                                                                           | —                                          | —                                          |
 | `config`         | `dotset`                                                                                                                  | —                                          | —                                          |
 | `hf`             | `hf`                                                                                                                      | —                                          | —                                          |
-| `langchain`      | `langgraph-multi-agent-architect`                                                                                         | —                                          | —                                          |
+| `langgraph`      | `langgraph-multi-agent-architect`                                                                                         | —                                          | —                                          |
 | `research`       | `deep-research`, `external-research`, `literature-review`, `source-comparison`, `eli5`, `tldr`, `paper-draft`, `peer-review`, `paper-code-audit` | `researcher`, `writer`, `verifier`, `reviewer` | —                                          |
 | `python-quality` | —                                                                                                                         | —                                          | `PreToolUse`, `PostToolUse`, `Stop`        |
 | `nodejs-quality` | —                                                                                                                         | —                                          | `PreToolUse`, `PostToolUse`, `Stop`        |
@@ -43,7 +43,7 @@ Gathers environment and run-condition evidence, reads the code and the full term
 It bundles the official Hugging Face MCP server, see [Hugging Face MCP](#hugging-face-mcp) below.
 `orchestration` and `atuin` bundle local stdio servers.
 
-- **`langchain`** — multi-agent architecture selection for LangChain and LangGraph.
+- **`langgraph`** — multi-agent architecture selection for LangChain and LangGraph.
 Argues for a single agent first, then maps constraints onto subagents, handoffs, skills, router, or a custom workflow, and delivers an architecture decision record with an explicit call and token cost model.
 
 - **`research`** — the full research pipeline: evidence gathering, synthesis, citation anchoring, and critique.
@@ -95,8 +95,7 @@ It remembers its last proposal in `.implement/drift-gate.json` and stays quiet f
 `git:pr` offers a scan of the designs the branch touches, and the `git` plugin depends on `implement` for it.
 The pattern guide is paraphrased from open sources, marks its thin rows, and contains no text from the book.
 It needs the `orchestration` plugin for its lookups.
-It also depends on `python-quality` and `nodejs-quality`, so their hooks (secrets guard, fix on write, turn gate) run in every project that installs it, and on Google's `egm` plugin, which the marketplace pins by commit SHA.
-Nothing in `implement` calls `egm` yet.
+It also depends on `python-quality` and `nodejs-quality`, so their hooks (secrets guard, fix on write, turn gate) run in every project that installs it.
 
 - **`dreaming`**: captures lessons from your feedback and consolidates Claude Code native auto memory, with no install script and no background process.
 A `UserPromptSubmit` hook reads the end of the transcript and tells the session when you rejected a tool call or interrupted a request in the last turn, or when your prompt holds preference or praise wording.
@@ -218,7 +217,7 @@ Plugin skills are namespaced by plugin name:
 /debug:bug-discovery
 /research:deep-research
 /research:peer-review
-/langchain:langgraph-multi-agent-architect
+/langgraph:langgraph-multi-agent-architect
 ```
 
 Most also fire automatically from their `description` — you rarely need to type them.
