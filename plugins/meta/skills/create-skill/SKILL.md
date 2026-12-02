@@ -2,8 +2,8 @@
 name: create-skill
 description: >-
     Author, review, evaluate and improve Claude Code skills: SKILL.md files, their references/ and scripts/, and the plugins and marketplace entries that ship them.
-    Use when the user wants to write, edit or review a SKILL.md or a skill, turn a workflow into a skill, says "add a skill for X", or has a skill that triggers too often or not at all.
-    Also use for skill frontmatter (allowed-tools, disable-model-invocation, context fork, paths), skillOverrides and the skill listing budget, dynamic context injection, skill instructions lost after compaction, packaging skills in a plugin (plugin.json, marketplace.json, plugin names, claude plugin validate), and testing skills with claude plugin eval cases, graders or skill-creator, even if the user does not say "skill".
+    Make sure to use this skill whenever the user wants to write, edit, review, split, rename or debug a skill or a SKILL.md, turn a workflow or a repeated prompt into a skill, says "add a skill for X", "make this a skill" or "why does my skill not fire", or has a skill that triggers too often, not at all or only when named, even if they do not say "skill".
+    Also use it for skill frontmatter (allowed-tools, disable-model-invocation, context fork, paths), descriptions that are too long, cut off in the listing or ignored, skillOverrides and the skill listing budget, dynamic context injection, skill instructions lost after compaction, packaging skills in a plugin (plugin.json, marketplace.json, plugin names, claude plugin validate), and testing skills with claude plugin eval cases, graders, trigger and near-miss cases, /skill-doctor or skill-creator.
     Hooks and subagents on their own belong to the sibling create-hook and create-agent skills.
 allowed-tools: Read Write Edit Glob Grep Bash(mkdir *) Bash(ls *) Bash(cat *) Bash(git *) Bash(claude *) Bash(uv *)
 effort: high
@@ -157,9 +157,12 @@ The description is the only text Claude sees before deciding to load the skill.
 - Keep the description free of first and second person ("I can help", "you can use this"), because it is injected into the system prompt and the platform authoring guide says to always write it in the third person.
 A bare verb phrase such as "Review a diff" has no pronoun, and this repository's own descriptions use that form [Likely].
 - Put the key use case first, because `description` and `when_to_use` together are cut at 1,536 characters in the listing.
-- Lean towards triggering: name adjacent situations where the skill should still fire, even if the user does not use its keyword.
-Avoid capitals and "MUST" to force triggering, because current models over-trigger on aggressive wording.
-Let the trigger evaluation in Phase 3 decide how assertive the wording needs to be.
+- Write the description pushy, as Anthropic's skill-creator does, because Claude tends to undertrigger skills.
+Open the second sentence with "Make sure to use this skill whenever the user...", and list the phrasings, file types and adjacent situations that should fire it, including ones where the user never says the skill's keyword.
+- Put the push in the breadth of that list and avoid capitals and "MUST", because current models over-trigger on aggressive wording.
+Let the trigger evaluation in Phase 3 decide how far to push, and check each rewrite against a near-miss case.
+- Every enabled skill's description shares the listing budget, and the least-invoked skills lose their descriptions first.
+A longer description for a rarely used skill can therefore make it less discoverable, so front-load the trigger phrases and check `/skill-doctor` before widening many descriptions at once.
 - Keep it within 1,024 characters, the spec limit enforced on claude.ai and the API.
 
 ### The body
@@ -289,7 +292,7 @@ When something goes wrong after release (no triggering, truncated description, t
 ```markdown
 ---
 name: <skill-name>
-description: <What it does, in one sentence>. Use when the user <phrase 1>, <phrase 2> or <phrase 3>, or <adjacent situation>, even if they do not say <keyword>.
+description: <What it does, in one sentence>. Make sure to use this skill whenever the user <phrase 1>, <phrase 2> or <phrase 3>, or <adjacent situation>, even if they do not say <keyword>.
 allowed-tools: Read Grep
 ---
 

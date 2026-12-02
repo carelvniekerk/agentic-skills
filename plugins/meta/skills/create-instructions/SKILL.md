@@ -2,7 +2,7 @@
 name: create-instructions
 description: >-
   Author, audit, update and restructure Claude Code instruction files: CLAUDE.md at user, project and subdirectory level, CLAUDE.local.md, and the .claude/rules/ directory with its `paths:` scoping.
-  Use when the user wants to write or tidy a CLAUDE.md, says the file is too long or Claude ignores parts of it, asks whether content belongs in a rule, a skill, a hook or an agent prompt, wants rules that apply only to some files or folders, has user-level and project-level instructions that conflict, or asks how a subagent sees their CLAUDE.md, even if they do not say "rules".
+  Make sure to use this skill whenever the user wants to write, tidy, shorten, split or review a CLAUDE.md or a rules file, says the file is too long or that Claude ignores or forgets parts of it, asks whether content belongs in a rule, a skill, a hook or an agent prompt, wants rules that apply only to some files or folders, has user-level and project-level instructions that conflict, or asks how a subagent sees their CLAUDE.md, even if they do not say "rules".
   For a first draft generated from a fresh codebase the built-in init skill is the starting point, and this skill takes over to review, split and maintain the result.
   A one-off preference such as "remember that I prefer X" belongs to auto memory, and skills, hooks and subagents on their own belong to the sibling create-skill, create-hook and create-agent skills.
 allowed-tools: Read Write Edit Glob Grep Bash(ls *) Bash(wc *) Bash(git status *) Bash(git diff *) Bash(git log *) Bash(chezmoi managed *) Bash(chezmoi source-path *) Bash(chezmoi diff *)
