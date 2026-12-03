@@ -19,7 +19,6 @@ In the brief:
 Do not paste the document, because every pasted copy stays in your context.
 - The path of the repository, so that the reviewer can read the code the design touches.
 - The fixed task paragraph below.
-- The reporting line as the last line, because the reviewer only reports steps when its brief asks it to, and the line carries no judgement about the design.
 
 Out of the brief:
 
@@ -48,8 +47,6 @@ Decide whether this design is complete, testable and justified: dependency direc
 
 ## Design document
 <path of the design document>
-
-Progress reporting: call mcp__savvy-progress__step twice, with total: 1 and done: 0 now and done: 1 when you return. It only draws a progress bar.
 ```
 
 A re-check in the one extra round adds this section before `## Repository`, with the finding copied word for word from the earlier verdict:

@@ -10,7 +10,7 @@ when_to_use: >-
 argument-hint: "[design document path]"
 disable-model-invocation: true
 effort: high
-allowed-tools: Read Write Edit Glob Grep Agent Bash(uv run *) Bash(uvx ty *) Bash(ruff *) Bash(node_modules/.bin/vitest *) Bash(node_modules/.bin/biome *) Bash(node_modules/.bin/tsc *) Bash(node_modules/.bin/eslint *) Bash(node_modules/.bin/prettier *) Bash(node_modules/.bin/depcruise *) Bash(node_modules/.bin/jest *) Bash(node --test *) Bash(git diff *) Bash(git status *) Bash(git ls-files *) Bash(git rev-parse *) Bash(shasum *) Bash(mkdir *) Bash(rm .implement/loop.json) mcp__savvy-progress__progress
+allowed-tools: Read Write Edit Glob Grep Agent Bash(uv run *) Bash(uvx ty *) Bash(ruff *) Bash(node_modules/.bin/vitest *) Bash(node_modules/.bin/biome *) Bash(node_modules/.bin/tsc *) Bash(node_modules/.bin/eslint *) Bash(node_modules/.bin/prettier *) Bash(node_modules/.bin/depcruise *) Bash(node_modules/.bin/jest *) Bash(node --test *) Bash(git diff *) Bash(git status *) Bash(git ls-files *) Bash(git rev-parse *) Bash(shasum *) Bash(mkdir *) Bash(rm .implement/loop.json)
 ---
 
 # Implement
@@ -39,7 +39,6 @@ A measured run with three reviewers in every round and three rounds per stage co
 - Phase 5: triage and stop rules
 - Phase 6: finish
 - Gotchas
-- Progress reporting
 - Strict prohibitions
 - Reference files
 
@@ -273,18 +272,6 @@ The default command passes `--allowOnly=false`, and the test reviewer treats `.o
 - A Vitest run that matches no test files exits 1, and `--passWithNoTests` turns that into 0, so do not add the flag to make an empty suite pass.
 - `tsc` in TypeScript 7 refuses file arguments when a `tsconfig.json` is present, so type-check the project with `-p .`.
 - Biome exits 1 for findings and for a broken `biome.json`, so read the output before you call a red run a code problem.
-
-## Progress reporting
-
-Report to savvy-progress from the main session only, through `mcp__savvy-progress__progress`.
-If the tool is deferred, load it with `ToolSearch select:mcp__savvy-progress__progress`, and skip reporting silently if it is absent.
-Never call `mcp__savvy-progress__step` here, because only the agents report steps.
-Send `title: "Implement: <slug>"`, `total: 3`, `phase: "design"` and `tasks` of `{title: "Review the tests", tier: "medium", after: []}`, `{title: "Review the code", tier: "medium", after: []}` and `{title: "Review the architecture", tier: "medium", after: []}` once Phase 0 passes.
-Reuse "Review the tests" for the pre-lock review in Phase 1 and switch to `phase: "delegate"` when Phase 4 spawns the reviewers.
-A reviewer that does not run in a round needs no call, because its row was already matched by an earlier run of the same title.
-At the start of each round send `done: 0` with `phase: "delegate"` before you spawn the reviewers, then send the number of reviewers whose verdict you have accepted with `phase: "review"` as each returns, one call per accepted verdict.
-Keep `title` identical across the calls and pass each task title verbatim as the `Agent` description, because the panel matches runs to tasks by that string.
-End every path, an abort included, with `finished: true` and `phase: "close"`, so the bar does not stay up.
 
 ## Strict prohibitions
 

@@ -1,20 +1,13 @@
 ---
 name: shell-history
 description: Looks up the user's own shell history through Atuin and returns exact commands and error lines. Use when the user asks how they ran something before, which flags they used, whether or when a command ran, or why a command they typed in their terminal failed and the error is not already in the conversation. Not for commands Claude ran in this session.
-tools: mcp__plugin_atuin_atuin__atuin_history, mcp__plugin_atuin_atuin__atuin_output, mcp__plugin_atuin_atuin__atuin_output_search, mcp__savvy-progress__step
+tools: mcp__plugin_atuin_atuin__atuin_history, mcp__plugin_atuin_atuin__atuin_output, mcp__plugin_atuin_atuin__atuin_output_search
 disallowedTools: mcp__plugin_atuin_atuin__atuin_threads_search, mcp__plugin_atuin_atuin__atuin_threads_list, mcp__plugin_atuin_atuin__atuin_threads_read, mcp__plugin_atuin_atuin__atuin_submit_feedback
 model: haiku
 effort: low
 maxTurns: 10
 omitClaudeMd: true
 ---
-
-## Progress reporting
-
-Right after reading the brief, call `mcp__savvy-progress__step` with `total` (your plan in 3-8 steps) and `done: 0`.
-Call it again with the new `done` and a few-word `note` as each step finishes, and end with `done` equal to `total`.
-If the tool is not available, skip reporting silently.
-The calls only draw a progress bar, so leave them out of your returned result.
 
 ## Task
 

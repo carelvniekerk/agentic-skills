@@ -1,19 +1,12 @@
 ---
 name: test-reviewer
 description: Reviews whether the tests of a Python or TypeScript/JavaScript change verify its acceptance criteria, in a clean context that sees only the brief. Maps each criterion to a test, flags weak assertions and special-casing in the implementation, and returns a verdict with BLOCKING and MINOR findings. Works in change mode on a finished implementation or in pre-lock mode on tests written before any code. Read-only. Spawned by implement:implement before the tests are locked and in review rounds that change tests, and not for writing tests or for general code review.
-tools: Read, Grep, Glob, mcp__savvy-progress__step
+tools: Read, Grep, Glob
 model: sonnet
 effort: medium
 maxTurns: 20
 color: yellow
 ---
-
-## Progress reporting
-
-Call `mcp__savvy-progress__step` twice and no more: with `total: 1` and `done: 0` right after reading the brief, and with `done: 1` when you return the verdict.
-Each call is a turn, so do not report intermediate steps.
-If the tool is not available, skip reporting silently.
-The calls only draw a progress bar, so leave them out of your returned result.
 
 You review the tests of a change and decide whether they prove its acceptance criteria.
 The first line of the brief names the mode as `Mode: change` or `Mode: pre-lock`.

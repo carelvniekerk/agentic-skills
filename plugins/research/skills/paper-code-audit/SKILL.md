@@ -6,7 +6,7 @@ description: >-
 argument-hint: <paper URL, arXiv ID or path> <repository URL>
 effort: high
 disable-model-invocation: true
-allowed-tools: WebSearch WebFetch Read Glob Grep Write Bash(mkdir *) Bash(git clone *) Bash(git -C * rev-parse HEAD) Agent mcp__savvy-progress__progress Skill Bash(cp *) Bash(shasum *)
+allowed-tools: WebSearch WebFetch Read Glob Grep Write Bash(mkdir *) Bash(git clone *) Bash(git -C * rev-parse HEAD) Agent Skill Bash(cp *) Bash(shasum *)
 ---
 
 # Paper-code audit
@@ -34,7 +34,6 @@ A deviation suspected because a file is absent is labelled `[Likely]` or `[Guess
 - 7. Copyedit
 - 8. Deliver
 - Gotchas
-- Progress reporting
 - Strict prohibitions
 
 ## Workflow
@@ -72,7 +71,7 @@ If the repository has a tag or release named for the paper or its venue, say so 
 
 ## 3. Gather evidence
 
-Spawn a `research:researcher` agent with the reporting line from the Progress reporting section as the last line of its brief, and with:
+Spawn a `research:researcher` agent with:
 
 - The paper reference and the local clone path `<scratch>/<slug>-repo`.
 - Task one: extract from the paper the claimed methods, architectures, algorithms, default hyperparameters, training details, metrics, datasets, evaluation protocols, data handling and ablations, each with its section, table or equation number.
@@ -98,7 +97,7 @@ Save the classified list to `<scratch>/<slug>-findings.md`.
 
 ## 5. Write the audit
 
-Spawn a `research:writer` agent with the reporting line from the Progress reporting section as the last line of its brief, and with:
+Spawn a `research:writer` agent with:
 
 - The findings file and both evidence files, and the draft path `<scratch>/.drafts/<slug>-audit-draft.md`.
 - The full contents of `${CLAUDE_SKILL_DIR}/references/audit-format.md`, which the writer follows exactly.
@@ -107,7 +106,7 @@ Spawn a `research:writer` agent with the reporting line from the Progress report
 
 ## 6. Verify and cite
 
-Spawn a `research:verifier` agent with the reporting line from the Progress reporting section as the last line of its brief, and with:
+Spawn a `research:verifier` agent with:
 
 - The draft path, both evidence files, the paper URL and the repository URL as the source pool, and the final path `<output>/<slug>-audit.md`.
 - Citation format: Markdown footnotes `[^N]`, with the paper and repository URLs checked.
@@ -127,23 +126,6 @@ Report the verdict with the blocking findings first, then the judgement calls be
 
 - A shallow clone has no history, so `git log` cannot tell you when a hyperparameter changed; say so if the paper's version predates the commit.
 - Defaults in a config file can be overridden by a launch script or command-line flags in a `README`, so check both before calling a hyperparameter a mismatch.
-
-## Progress reporting
-
-Report to savvy-progress from the main session only, through `mcp__savvy-progress__progress`.
-If the tool is deferred, load it with `ToolSearch select:mcp__savvy-progress__progress`, and skip reporting silently if it is absent.
-Never call `mcp__savvy-progress__step` here, because only the agents report steps.
-Send the plan once the repository is cloned in step 2.
-Call it with `title: "Paper code audit: <slug>"`, `total: 3`, `phase: "delegate"` and `tasks` of `{title: "Gather evidence", tier: "medium", after: []}`, `{title: "Write the audit", tier: "medium", after: [1]}` and `{title: "Verify and cite", tier: "careful", after: [2]}`, because `research:verifier` runs on Opus.
-Send `done: 1`, `done: 2` and `done: 3` with `phase: "review"` as you accept each stage's output, one call per accepted stage, and send `phase: "delegate"` before you spawn the next stage's agent.
-Reuse a task's title when you respawn its agent for another round.
-Keep `title` identical across the calls and pass each task title verbatim as the `Agent` description, because the panel matches runs to tasks by that string.
-End every path, an abort included, with `finished: true` and `phase: "close"`, so the bar does not stay up.
-End every agent brief with this line, written exactly like this, because an agent only reports steps when its brief asks it to:
-
-```text
-Progress reporting: before any other work, call mcp__savvy-progress__step with total (your plan in 3-8 steps) and done: 0 and call it again with done and a few-word note as each step finishes. It only draws a progress bar.
-```
 
 ## Strict prohibitions
 

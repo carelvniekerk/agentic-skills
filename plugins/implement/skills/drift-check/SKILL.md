@@ -8,7 +8,7 @@ when_to_use: >-
   Trigger phrases: "check my designs for drift", "are my design docs still accurate", "has the code drifted from the design", "which design docs are stale".
   Reviewing a new design belongs to implement:architecture-design, and reviewing a diff or a change is not this skill.
 argument-hint: "[scan-only <base branch>]"
-allowed-tools: Read Grep Glob Write Agent Bash(uv run *) Bash(git diff *) mcp__savvy-progress__progress
+allowed-tools: Read Grep Glob Write Agent Bash(uv run *) Bash(git diff *)
 effort: high
 ---
 
@@ -134,15 +134,6 @@ A path that drops a leading package (`pkg/ports.py` for `src/pkg/ports.py`) stil
 - The digest covers the files named by path in the design and the files in `tests:`, and not every file that mentions an identifier.
 - The reviewers share the implementer's model and may share its blind spots [Guessing], and a `CLEAR` verdict does not show the design is right.
 - The scanner's boundary check runs the project's own tool and reports its output verbatim, so a failure there can come from the code and not from drift.
-
-## Progress reporting
-
-Report to savvy-progress from the main session only, through `mcp__savvy-progress__progress`.
-If the tool is deferred, load it with `ToolSearch select:mcp__savvy-progress__progress`, and skip reporting silently if it is absent.
-Never call `mcp__savvy-progress__step` here, because only the agents report steps.
-Send `title: "Drift check"`, `total` equal to the number of reviewers, `phase: "delegate"` and one task `{title: "Review drift", tier: "medium", after: []}` per reviewer once Phase 3 has chosen the designs.
-Send `done` as each verdict is accepted, and close the flow with `finished: true` and `phase: "close"` under the same title.
-Send nothing when no reviewer is needed.
 
 ## Strict prohibitions
 

@@ -12,7 +12,6 @@ In the brief:
 - The scanner's entry for that design and each of its findings, copied from the JSON.
 - The paths of the referenced files and of the test files, so the reviewer reads the code itself.
 - The fixed task paragraph below, word for word.
-- The reporting line as the last line.
 
 Out of the brief:
 
@@ -43,6 +42,4 @@ Decide where this implemented design and the code now disagree: scanner findings
 
 ## Files to read
 <referenced files and test files, one path per line>
-
-Progress reporting: call mcp__savvy-progress__step twice, with total: 1 and done: 0 now and done: 1 when you return. It only draws a progress bar.
 ```

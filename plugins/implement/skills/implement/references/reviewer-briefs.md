@@ -30,7 +30,6 @@ In the brief, as text:
 
 - The `Mode:` and `Language:` lines and the round number.
 - The fixed task paragraph for that reviewer.
-- The reporting line as the last line.
 
 Out of the brief:
 
@@ -94,8 +93,6 @@ New files, not in git yet: .implement/brief/round-<N>/new-files.txt
 Test, lint and type-check output: .implement/brief/round-<N>/tests.txt, lint.txt, types.txt
 Locked tests: <the protected globs>, hashes in .implement/brief/round-<N>/lock.txt
 Hash check before this round: <unchanged or CHANGED: paths>
-
-Progress reporting: call mcp__savvy-progress__step twice, with total: 1 and done: 0 now and done: 1 when you return. It only draws a progress bar.
 ```
 
 The `Mode: change` line is for `implement:test-reviewer` and `implement:architecture-reviewer`, which read it.
@@ -120,8 +117,6 @@ Decide whether these tests prove every acceptance criterion before they are lock
 Design: <design path>, sections: <the acceptance criteria and the interfaces the tests call>
 Test files: <paths>
 Test output: .implement/brief/pre-lock-<N>/tests.txt
-
-Progress reporting: call mcp__savvy-progress__step twice, with total: 1 and done: 0 now and done: 1 when you return. It only draws a progress bar.
 ```
 
 ## The re-check brief

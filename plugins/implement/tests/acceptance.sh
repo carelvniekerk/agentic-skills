@@ -154,7 +154,7 @@ for agent in test-reviewer code-reviewer architecture-reviewer drift-reviewer; d
   fm=$(awk '/^---$/{n++; next} n==1' "$file")
   tools=$(sed -n 's/^tools: *//p' <<<"$fm")
   check "agent $agent: name matches file" "$agent" "$(sed -n 's/^name: *//p' <<<"$fm")"
-  check "agent $agent: read-only tools" "Read, Grep, Glob, mcp__savvy-progress__step" "$tools"
+  check "agent $agent: read-only tools" "Read, Grep, Glob" "$tools"
   check "agent $agent: no write, Agent or Skill tool" false \
     "$([[ "$tools" =~ (Write|Edit|NotebookEdit|Bash|Agent|Skill) ]] && echo true || echo false)"
   check "agent $agent: sets maxTurns as a backstop" true \

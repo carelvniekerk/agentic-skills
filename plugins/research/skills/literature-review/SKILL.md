@@ -6,7 +6,7 @@ description: >-
 when_to_use: >-
   Trigger phrases: "literature review", "lit review", "survey the papers on", "related work section", "what papers exist on", "what does the literature say about", "prior work on", "who has published on", "state of the art in".
   A general multi-source brief belongs to deep-research, a critique of one paper to peer-review, and a quick paper lookup to external-research.
-allowed-tools: WebSearch WebFetch Read Write Bash(mkdir *) Agent mcp__savvy-progress__progress Grep Skill Bash(cp *) Bash(shasum *)
+allowed-tools: WebSearch WebFetch Read Write Bash(mkdir *) Agent Grep Skill Bash(cp *) Bash(shasum *)
 ---
 
 # Literature review
@@ -48,7 +48,7 @@ Derive a slug and save the plan to `<scratch>/.plans/<slug>.md`.
 
 ## 3. Gather
 
-Spawn a `research:researcher` agent with the reporting line from the Progress reporting section as the last line of its brief, and with:
+Spawn a `research:researcher` agent with:
 
 - The plan from step 2.
 - The search strategy: start broad, find the seminal papers and any existing surveys, then trace citations forwards and backwards.
@@ -59,7 +59,7 @@ Spawn a `research:researcher` agent with the reporting line from the Progress re
 
 ## 4. Synthesise
 
-Spawn a `research:writer` agent with the reporting line from the Progress reporting section as the last line of its brief, and with:
+Spawn a `research:writer` agent with:
 
 - The research file path and the draft path `<scratch>/.drafts/<slug>-draft.md`.
 - The full contents of `${CLAUDE_PLUGIN_ROOT}/references/brief-format.md`, which the writer follows exactly.
@@ -75,7 +75,7 @@ Spawn a `research:writer` agent with the reporting line from the Progress report
 
 ## 5. Verify and cite
 
-Spawn a `research:verifier` agent with the reporting line from the Progress reporting section as the last line of its brief, and with:
+Spawn a `research:verifier` agent with:
 
 - The draft path, the research file as the source pool and the final path `<output>/<slug>.md`.
 - Citation format: Markdown footnotes `[^N]`.
@@ -91,23 +91,6 @@ Always run it for this deliverable, and do not deliver before it ends.
 
 Write a provenance sidecar to `<scratch>/<slug>.provenance.md` with the papers excluded and why, how conflicting results were resolved, and which cross-paper comparisons are not like-for-like.
 In the delivery message, give the review's path, then those judgement calls, the anomalies in the evidence and the claims the verifier weakened or removed.
-
-## Progress reporting
-
-Report to savvy-progress from the main session only, through `mcp__savvy-progress__progress`.
-If the tool is deferred, load it with `ToolSearch select:mcp__savvy-progress__progress`, and skip reporting silently if it is absent.
-Never call `mcp__savvy-progress__step` here, because only the agents report steps.
-Send the plan once step 2 is saved.
-Call it with `title: "Literature review: <slug>"`, `total: 3`, `phase: "delegate"` and `tasks` of `{title: "Gather literature", tier: "medium", after: []}`, `{title: "Synthesise the review", tier: "medium", after: [1]}` and `{title: "Verify and cite", tier: "careful", after: [2]}`, because `research:verifier` runs on Opus.
-Send `done: 1`, `done: 2` and `done: 3` with `phase: "review"` as you accept each stage's output, one call per accepted stage, and send `phase: "delegate"` before you spawn the next stage's agent.
-Reuse a task's title when you respawn its agent for another round.
-Keep `title` identical across the calls and pass each task title verbatim as the `Agent` description, because the panel matches runs to tasks by that string.
-End every path, an abort included, with `finished: true` and `phase: "close"`, so the bar does not stay up.
-End every agent brief with this line, written exactly like this, because an agent only reports steps when its brief asks it to:
-
-```text
-Progress reporting: before any other work, call mcp__savvy-progress__step with total (your plan in 3-8 steps) and done: 0 and call it again with done and a few-word note as each step finishes. It only draws a progress bar.
-```
 
 ## Strict prohibitions
 
