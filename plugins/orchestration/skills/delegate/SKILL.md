@@ -1,6 +1,9 @@
 ---
 name: delegate
-description: Decide whether to hand a lookup to one of the read-only Haiku subagents (orchestration:repo-map, orchestration:call-sites, orchestration:api-docs) before starting work. Use when a task touches more than one module, asks which files or modules a change would involve, renames a symbol or changes a function signature, asks for every call or usage of something, or writes code against an external library API that has not been verified in this session, even if the user does not mention subagents.
+description: >-
+  Decide whether to hand a lookup to one of the read-only Haiku subagents (orchestration:repo-map, orchestration:call-sites, orchestration:api-docs) before starting work.
+  Make sure to use this skill whenever a task may touch more than one module, the user asks which files, modules or dependencies a change involves, a symbol is renamed or a signature changes, the user asks for every call or usage of something, or code is written against an external library API not yet verified in this session, even if the user does not mention subagents.
+  It also applies to design and feasibility questions about adopting or replacing a framework or library.
 ---
 
 # Delegate lookups to the Haiku subagents

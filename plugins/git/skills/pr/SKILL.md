@@ -1,8 +1,8 @@
 ---
 name: pr
 description: >-
-  Take a finished branch to a pull request: runs the tests, the project's pre-commit hooks, linter and type checker on the changed files, reviews the full branch diff with the user, opens the PR with gh, and on request waits for CI, merges, deletes the branch and resyncs the default branch.
-  Use when the user says "open a PR", "create a pull request", "make a PR", "raise a PR", "submit this for review", "send it up for review", "ship it" or "let's merge this", or otherwise says the branch is ready to leave their machine, even if they do not say "pull request".
+  Take a finished branch to a pull request: runs the tests, pre-commit hooks, linter and type checker on the changed files, reviews the full branch diff with the user, opens the PR with gh and, on request, waits for CI, merges, deletes the branch and resyncs the default branch.
+  Make sure to use this skill whenever the user says "open a PR", "create a pull request", "make a PR", "raise a PR", "submit this for review", "send it up for review", "ship it" or "let's merge this", or says the branch is ready to leave their machine, even if they do not say "pull request".
   Committing without a pull request belongs to the sibling commit skill.
 allowed-tools: Read Grep Glob Skill Bash(git *) Bash(gh pr *) Bash(gh repo view *) Bash(uv *) Bash(uvx *) Bash(npm *) Bash(npx *) Bash(cargo *) Bash(make *) Bash(just *) Bash(pytest *)
 ---

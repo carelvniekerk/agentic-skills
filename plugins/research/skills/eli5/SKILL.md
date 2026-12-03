@@ -2,10 +2,8 @@
 name: eli5
 description: >-
   Explain a research paper, method or technical concept in plain English for a non-specialist, in six fixed sections with one analogy that maps onto the mechanism and an honest section on what to be sceptical of.
-  Use when the user says "ELI5", "explain like I'm five", "explain this paper simply", "in plain English", "for a non-expert" or "summarise this paper for my manager", or wants a dense paper explained to a broader audience.
-when_to_use: >-
-  Trigger phrases: "ELI5", "explain like I'm five", "plain English", "explain this paper simply", "dumb this paper down", "what's this paper actually saying", "explain to a non-expert", "what's the big idea of this paper".
-  Explaining an error message, a stack trace or code in the current project is not this skill, and Claude answers that directly.
+  Make sure to use this skill whenever the user says "ELI5", "explain like I'm five", "plain English", "explain this paper simply", "what's the big idea of this paper", "for a non-expert" or "summarise this paper for my manager", or wants a dense paper explained to a broader audience.
+  Explaining an error message, a stack trace or project code is not this skill.
 argument-hint: <topic, paper title or arXiv ID>
 allowed-tools: WebSearch WebFetch Read
 ---

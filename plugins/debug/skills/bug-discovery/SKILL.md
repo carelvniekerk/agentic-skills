@@ -1,11 +1,9 @@
 ---
 name: bug-discovery
 description: >-
-  Diagnose a bug, error, traceback, crash, hang, NaN, failing test or regression by gathering evidence from the environment, the code, the full terminal output and upstream issue trackers, then deliver a ranked-hypothesis diagnostic report and stop before any fix.
-  Use when the user pastes a traceback or error, says something "doesn't work", "is broken", "started failing" or "used to work", asks why something crashes, hangs or gives wrong output, or asks for the root cause, even if they do not say "debug".
-when_to_use: >-
-  Trigger phrases: "why does this crash", "what's causing this error", "debug this", "find the root cause", "this test started failing", "the loss goes NaN", "it hangs on", "this used to work", "what's wrong here".
-  Not for a bug the user has already diagnosed and wants fixed, a typo or syntax error visible in the message, a one-line package-manager error, or a review of a diff, where Claude answers or fixes directly.
+  Diagnose a bug, error, traceback, crash, hang, NaN, failing test or regression by gathering evidence from the environment, the code, the full terminal output and upstream issue trackers, then deliver a ranked-hypothesis report and stop before any fix.
+  Make sure to use this skill whenever the user pastes a traceback or error, says something "doesn't work", "is broken", "started failing" or "used to work", asks "why does this crash", "what's causing this" or "find the root cause", or asks why a run hangs, goes NaN or gives wrong output, even if they do not say "debug".
+  Not for a bug already diagnosed and waiting for a fix, a typo or syntax error visible in the message, a one-line package-manager error or a diff review.
 argument-hint: "[error text, log path or failing command]"
 model: opus
 effort: high

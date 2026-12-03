@@ -2,10 +2,8 @@
 name: source-comparison
 description: >-
   Compare named papers, methods, models, libraries or frameworks against each other from external sources and produce a cited comparison matrix with a confidence label per cell, separating agreement, disagreement and gaps, using the research:researcher, research:writer and research:verifier agents.
-  Use when the user asks to compare two or more named research methods, papers, models or tools on evidence, such as "compare DPO and PPO", "vLLM vs TGI for serving" or "how do these papers differ", and wants a sourced comparison rather than a quick opinion.
-when_to_use: >-
-  Trigger phrases: "compare these papers", "compare these methods", "X vs Y" for named methods or tools, "how do these approaches differ", "comparison matrix", "which of these frameworks", "side by side comparison of", "how does X stack up against Y".
-  Comparing code, functions or implementation choices inside the current project is not this skill, and Claude answers that directly.
+  Make sure to use this skill whenever the user asks to compare named research methods, papers, models or tools on evidence, such as "compare DPO and PPO", "vLLM vs TGI for serving", "how do these papers differ", "side by side comparison of" or "how does X stack up against Y", and wants a sourced comparison rather than a quick opinion.
+  Comparing code or implementation choices inside the current project is not this skill.
 argument-hint: <the items to compare, and optionally the dimensions>
 allowed-tools: WebSearch WebFetch Read Write Bash(mkdir *) Agent Grep Skill Bash(cp *) Bash(shasum *)
 ---

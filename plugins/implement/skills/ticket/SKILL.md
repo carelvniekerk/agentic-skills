@@ -1,12 +1,9 @@
 ---
 name: ticket
 description: >-
-  Turn a rough idea, with or without screenshots, into a well-formed markdown ticket by interviewing the user over several turns and writing the file only after they confirm it.
-  The ticket states the problem, the observable behaviour, the constraints, what is out of scope, the open questions and the attachments, and carries no acceptance criteria and no solution.
-  Use when the user wants to write, draft or refine a ticket or feature request, says "I want to build X, help me scope it", shares a screenshot or mock-up of what they want, or asks for the requirement written down before the design, even if they do not say "ticket".
-when_to_use: >-
-  Trigger phrases: "write a ticket for", "turn this idea into a ticket", "help me scope this feature", "draft a feature request", "here is a screenshot of what I want", "Ticket schreiben", "Anforderung aufschreiben".
-  Designing the architecture belongs to implement:architecture-design, building from an approved design belongs to implement:implement, and reviewing a diff is not this skill.
+  Turn a rough idea, with or without screenshots, into a markdown ticket by interviewing the user over several turns and writing the file only after they confirm it. The ticket states the problem, observable behaviour, constraints, scope limits, open questions and attachments, and carries no acceptance criteria and no solution.
+  Make sure to use this skill whenever the user wants to write, draft or refine a ticket or feature request, says "I want to build X, help me scope it", shares a screenshot or mock-up of what they want, asks for the requirement written down before the design, or says "Ticket schreiben" or "Anforderung aufschreiben", even if they do not say "ticket".
+  Architecture belongs to implement:architecture-design, building to implement:implement, and diff review is not this skill.
 argument-hint: "[rough idea or path to an image]"
 allowed-tools: Read Write Glob Grep AskUserQuestion Bash(git config user.name)
 effort: high

@@ -1,8 +1,8 @@
 ---
 name: commit
 description: >-
-  Commit the current work in well-scoped commits and push: reviews every staged, unstaged and untracked change, splits unrelated concerns into separate commits, writes messages that carry the reasoning from the conversation, runs pre-commit hooks without bypassing them and pushes to the upstream branch.
-  Use when the user says "commit", "commit this", "commit my changes", "make a commit", "save my work", "let's commit", "push this up" or "record this in git", or otherwise asks for finished work to be captured in git, even if they do not say "commit".
+  Commit the current work in well-scoped commits and push: reviews every staged, unstaged and untracked change, splits unrelated concerns, writes messages that carry the reasoning from the conversation, runs pre-commit hooks without bypassing them and pushes to the upstream branch.
+  Make sure to use this skill whenever the user says "commit", "commit this", "commit my changes", "make a commit", "save my work", "let's commit", "push this up" or "record this in git", or finishes a piece of work and asks for it to be captured in git, even if they do not say "commit".
   Opening or merging a pull request belongs to the sibling pr skill.
 allowed-tools: Read Grep Glob Bash(git *)
 ---

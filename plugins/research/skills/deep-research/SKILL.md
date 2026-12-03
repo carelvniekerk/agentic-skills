@@ -1,11 +1,9 @@
 ---
 name: deep-research
 description: >-
-  Run a multi-source investigation of a research topic and produce a self-contained, cited research brief with a provenance record, using the research:researcher, research:writer and research:verifier agents.
-  Use when the user asks for deep research, a research brief, a thorough multi-source investigation or everything known on a topic, or wants a durable cited document rather than a chat answer, even if they do not say "research".
-when_to_use: >-
-  Trigger phrases: "deep research", "research this thoroughly", "write me a research brief on", "multi-source investigation", "I want a full picture of", "research and write up", "give me everything on".
-  A survey of academic papers belongs to literature-review, a comparison of named options to source-comparison, and a quick lookup to external-research.
+  Run a multi-source investigation of a research topic and produce a cited research brief with a provenance record, using the research:researcher, research:writer and research:verifier agents.
+  Make sure to use this skill whenever the user asks for deep research, a research brief, a thorough multi-source investigation, "I want a full picture of", "give me everything on" or "research and write up", or wants a durable cited document rather than a chat answer, even if they do not say "research".
+  A survey of papers belongs to literature-review, a comparison of named options to source-comparison and a quick lookup to external-research.
 allowed-tools: WebSearch WebFetch Read Write Bash(mkdir *) Agent Grep Skill Bash(cp *) Bash(shasum *)
 ---
 

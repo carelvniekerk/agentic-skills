@@ -5,6 +5,7 @@ description: >-
   Spawned by the research plugin's skills between evidence gathering by research:researcher and citation by research:verifier.
   Use it to turn research files into a structured draft, not for general writing or editing.
 tools: Read, Write
+maxTurns: 15
 model: sonnet
 color: green
 ---

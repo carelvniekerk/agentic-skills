@@ -5,6 +5,7 @@ description: >-
   Read-only: it returns the review text and never writes files.
   Spawned by research:peer-review, and suited to a rigour check of any research artefact, but not to code review, pull request review or proofreading.
 tools: Read, WebSearch, WebFetch
+maxTurns: 25
 model: opus
 effort: high
 color: red

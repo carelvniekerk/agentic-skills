@@ -2,10 +2,8 @@
 name: hf
 description: >-
   Look up Hugging Face Hub models, datasets, papers and Spaces and return an evidence-backed profile: parameters, licence, gating, inference providers, chat template, tool-calling support, recommended generation settings and linked papers.
-  Use when the user asks to find or compare models or datasets on Hugging Face, pastes a repo ID such as "org/name" and wants to explore or use it, asks how to prompt or invoke a model, which models support function calling or agents, what is trending, or which paper a model is based on, even if they do not say "Hugging Face".
-when_to_use: >-
-  Trigger phrases: "find a model for", "what's trending on HF", "tell me about org/model", "what chat template does X use", "does X support tool calling", "what dataset is this trained on", "which paper is X based on", "recommended temperature for X".
-  Downloading weights, running inference and writing training code are not this skill, and Claude works from the project for those.
+  Make sure to use this skill whenever the user asks to find or compare models or datasets, pastes a repo ID such as "org/name", asks "tell me about org/model", which chat template or temperature a model uses, whether it supports tool calling, what dataset it was trained on, which paper it is based on or what is trending on HF, even if they do not say "Hugging Face".
+  Downloading weights, running inference and writing training code are not this skill.
 argument-hint: "[repo ID or search query]"
 allowed-tools: >-
   WebSearch WebFetch

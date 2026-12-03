@@ -1,10 +1,10 @@
 ---
 name: create-skill
 description: >-
-    Author, review, evaluate and improve Claude Code skills: SKILL.md files, their references/ and scripts/, and the plugins and marketplace entries that ship them.
-    Make sure to use this skill whenever the user wants to write, edit, review, split, rename or debug a skill or a SKILL.md, turn a workflow or a repeated prompt into a skill, says "add a skill for X", "make this a skill" or "why does my skill not fire", or has a skill that triggers too often, not at all or only when named, even if they do not say "skill".
-    Also use it for skill frontmatter (allowed-tools, disable-model-invocation, context fork, paths), descriptions that are too long, cut off in the listing or ignored, skillOverrides and the skill listing budget, dynamic context injection, skill instructions lost after compaction, packaging skills in a plugin (plugin.json, marketplace.json, plugin names, claude plugin validate), and testing skills with claude plugin eval cases, graders, trigger and near-miss cases, /skill-doctor or skill-creator.
-    Hooks and subagents on their own belong to the sibling create-hook and create-agent skills.
+  Author, review, evaluate and improve Claude Code skills: SKILL.md files, their references/ and scripts/, and the plugins and marketplace entries that ship them.
+  Make sure to use this skill whenever the user wants to write, edit, review, split, rename or debug a skill or a SKILL.md, turn a workflow or a repeated prompt into a skill, says "add a skill for X", "make this a skill" or "why does my skill not fire", or has a skill that triggers too often, not at all or only when named, even if they do not say "skill".
+  Also use it for skill frontmatter, descriptions that are too long or cut off in the listing, skillOverrides and the listing budget, instructions lost after compaction, packaging skills in a plugin (plugin.json, marketplace.json, claude plugin validate) and trigger evals with claude plugin eval.
+  Hooks and subagents on their own belong to create-hook and create-agent.
 allowed-tools: Read Write Edit Glob Grep Bash(mkdir *) Bash(ls *) Bash(cat *) Bash(git *) Bash(claude *) Bash(uv *)
 effort: high
 ---

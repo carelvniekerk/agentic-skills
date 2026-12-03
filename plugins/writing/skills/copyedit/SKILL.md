@@ -1,6 +1,9 @@
 ---
 name: copyedit
-description: Copyedit a finished client deliverable or business document in English or German so it reads as written by an experienced consultant, fixing wording, AI tells, punctuation, locale formats and consistency while keeping every number, claim and commitment intact, then report the changes and the weak points left. Use when the user asks to copyedit, proofread, polish, tighten, clean up or fix the language of a report, assessment, proposal, statement of work, executive summary, memo, email or slide text, says a draft reads like AI or ChatGPT, or asks to Korrektur lesen, sprachlich überarbeiten, glätten or lektorieren, even if they do not say copyedit. Not for drafting from notes, translating or building the branded file.
+description: >-
+  Copyedit a finished client deliverable or business document in English or German so it reads as written by an experienced consultant, fixing wording, AI tells, punctuation, locale formats and consistency while keeping every number, claim and commitment intact, then report the changes and the weak points left.
+  Make sure to use this skill whenever the user asks to copyedit, proofread, polish, tighten, clean up or fix the language of a report, assessment, proposal, statement of work, executive summary, memo, email or slide text, says a draft reads like AI or ChatGPT, or asks to Korrektur lesen, sprachlich überarbeiten, glätten or lektorieren, even if they do not say "copyedit".
+  Not for drafting from notes, translating or building the branded file.
 license: MIT
 compatibility: The lint script needs Python 3.10 or later and only the standard library. It runs with uv run, or with python3 when uv is not installed.
 allowed-tools: Read Edit Write Grep Glob Agent Bash(uv run *) Bash(python3 *) Bash(cp *) Bash(diff *) Bash(git diff *) Bash(git show *) Bash(git status *)

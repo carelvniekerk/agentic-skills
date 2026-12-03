@@ -1,6 +1,9 @@
 ---
 name: note
-description: Record a lesson from the user's feedback as a native auto-memory file with a recurrence count, or add one to the count of the memory that already holds it. Covers a correction, a rejected or interrupted tool call and the reason given, a standing preference for a project, a directory or a file type, a confirmed approach or praise, and reviewer criticism of a mistake that would recur. Use when the user says "no, do it like this", "don't do that", "from now on", "always", "never", "I prefer", "in this folder", "I told you already", "perfect, keep doing that" or "remember this", when context reports a rejected or interrupted tool call, or when a reviewer agent's Verdict BLOCKED names a habit such as a swallowed error or a repeated mistake, recording it before starting the fix, even if the user does not say "note". A one-off instruction for the current task, consolidating or tidying memory (dreaming:dream) and editing CLAUDE.md or rules are not this skill.
+description: >-
+  Record a lesson from the user's feedback as an auto-memory file with a recurrence count, or add one to the count of the memory that already holds it.
+  Make sure to use this skill whenever the user corrects Claude or states a preference, with phrases such as "no, do it like this", "don't do that", "from now on", "always", "never", "I prefer", "in this folder", "I told you already", "perfect, keep doing that" or "remember this", when context reports a rejected or interrupted tool call, or when a reviewer's Verdict BLOCKED names a habit that would recur, recording it before starting the fix, even if the user never says "note".
+  A one-off instruction for the current task, consolidating memory (dreaming:dream) and editing CLAUDE.md or rules are not this skill.
 allowed-tools: Read Glob Grep Write Edit Bash(find *) Bash(date *)
 ---
 

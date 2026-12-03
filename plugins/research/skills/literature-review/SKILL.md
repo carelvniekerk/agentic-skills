@@ -2,10 +2,8 @@
 name: literature-review
 description: >-
   Survey the academic literature on a research question and produce a thematic literature review with results tables, notation, consensus, disagreements, trends and open questions, using the research:researcher, research:writer and research:verifier agents.
-  Use when the user asks for a literature review, a survey of papers, a related work section, the state of the art in a research area or what has been published on a research question.
-when_to_use: >-
-  Trigger phrases: "literature review", "lit review", "survey the papers on", "related work section", "what papers exist on", "what does the literature say about", "prior work on", "who has published on", "state of the art in".
-  A general multi-source brief belongs to deep-research, a critique of one paper to peer-review, and a quick paper lookup to external-research.
+  Make sure to use this skill whenever the user asks for a literature review, "lit review", a survey of papers, a related work section, "what does the literature say about", "prior work on", "who has published on" or the state of the art in a research area, even if they do not say "literature".
+  A general multi-source brief belongs to deep-research, a critique of one paper to peer-review and a quick paper lookup to external-research.
 allowed-tools: WebSearch WebFetch Read Write Bash(mkdir *) Agent Grep Skill Bash(cp *) Bash(shasum *)
 ---
 

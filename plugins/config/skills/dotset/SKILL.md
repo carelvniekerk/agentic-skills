@@ -2,10 +2,8 @@
 name: dotset
 description: >-
   Manage a project's dotfiles (.gitignore, .uvgroups, .envrc, .cleanup, .skyignore, .rsync-exclude) through the dotset CLI: add or remove ignore patterns, manage UV groups, set .envrc directives and initialise the files for a new project.
-  Use when the user says "add X to the ignore files", "ignore this in git and rsync", "add a uv group", "set dev_mode", "turn on HPC mode" or "set up dotfiles for this project", in a project that dotset already manages or that the user wants dotset to initialise.
-when_to_use: >-
-  Trigger phrases: "add to .gitignore and .skyignore", "remove this pattern everywhere", "add the launchers group", "set debug_mode on", "init the dotfiles", "what's in .uvgroups".
-  A repository with none of the dotset files and no request to initialise them is not this skill, and Claude edits its .gitignore directly.
+  Make sure to use this skill whenever the user wants to add or remove a pattern in the ignore files, says "ignore this in git and rsync", asks for a uv group, sets dev_mode or debug_mode, turns on HPC mode, asks what is in .uvgroups or wants dotfiles set up for a project, even if they do not say "dotset".
+  A repository with none of the dotset files and no request to initialise them is not this skill, and its .gitignore is edited directly.
 argument-hint: "[project path]"
 model: haiku
 effort: low

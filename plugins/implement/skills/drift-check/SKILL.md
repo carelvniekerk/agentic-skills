@@ -1,12 +1,9 @@
 ---
 name: drift-check
 description: >-
-  Check whether implemented design documents still match the code: a script runs the mechanical checks (missing paths and identifiers, acceptance criteria without a test, boundary contracts), then a read-only reviewer in a clean context judges only the designs the script flags or whose referenced files changed.
-  Use when the user asks whether their design docs are still accurate, up to date or stale, whether the code has drifted from a design, or runs /implement:drift-check after a SessionStart message says a check is due, even if they do not say "drift".
-  Reports differences only and edits nothing.
-when_to_use: >-
-  Trigger phrases: "check my designs for drift", "are my design docs still accurate", "has the code drifted from the design", "which design docs are stale".
-  Reviewing a new design belongs to implement:architecture-design, and reviewing a diff or a change is not this skill.
+  Check whether implemented design documents still match the code: a script runs the mechanical checks (missing paths and identifiers, acceptance criteria without a test, boundary contracts), then a read-only reviewer judges only the designs the script flags or whose referenced files changed. Reports differences and edits nothing.
+  Make sure to use this skill whenever the user asks whether their design docs are still accurate, up to date or stale, whether the code has drifted from a design, which designs need updating, or runs /implement:drift-check after a SessionStart message says a check is due, even if they do not say "drift".
+  Reviewing a new design belongs to implement:architecture-design, and reviewing a diff is not this skill.
 argument-hint: "[scan-only <base branch>]"
 allowed-tools: Read Grep Glob Write Agent Bash(uv run *) Bash(git diff *)
 effort: high

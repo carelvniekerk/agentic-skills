@@ -1,13 +1,9 @@
 ---
 name: architecture-design
 description: >-
-  Design the architecture of a Python or TypeScript/JavaScript feature or system, including MERN and Node APIs, and write a design document with testable acceptance criteria, ending at a human approval gate.
-  Chooses module boundaries and dependency direction, and chooses a design pattern only when a named force justifies it, checking the language idiom first.
-  A read-only architecture reviewer in a clean context checks the draft once before the human sees it, with one extra round only on stated grounds.
-  Use when the user asks to design, architect or structure something before building it, which design pattern fits a problem, how to split a codebase into modules, or for an ADR or a design document ahead of implementation, even if they do not say "architecture".
-when_to_use: >-
-  Trigger phrases: "design this", "architecture for", "how should I structure", "which design pattern", "should I use a factory", "draft an ADR", "design doc before we build", "module boundaries for", "review this design", "design a MERN app", "structure this Express API", "MVC or service layer", "how should I lay out this Node backend".
-  Building the design belongs to implement:implement, a plain explanation of one pattern is answered directly, and refactoring a single function is not this skill.
+  Design the architecture of a Python or TypeScript/JavaScript feature or system, including MERN and Node APIs, and write a design document with testable acceptance criteria that ends at a human approval gate. Module boundaries and dependency direction come first, and a design pattern is chosen only when a named force justifies it. A read-only reviewer checks the draft once before the human sees it.
+  Make sure to use this skill whenever the user asks to design, architect or structure something before building it, how to split a codebase into modules, which design pattern fits, "should I use a factory", "MVC or service layer", how to lay out a Node backend or Express API, or for an ADR or a design doc ahead of implementation, even if they do not say "architecture".
+  Building the design belongs to implement:implement, a plain explanation of one pattern is answered directly and refactoring one function is not this skill.
 allowed-tools: Read Grep Glob Write Edit Agent Bash(mkdir *)
 effort: high
 ---

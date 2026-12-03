@@ -1,12 +1,9 @@
 ---
 name: langgraph-multi-agent-architect
 description: >-
-  Select and specify a multi-agent architecture for LangChain and LangGraph (subagents, handoffs, skills, router or custom workflow) and deliver an architecture decision record with an explicit call and token cost model plus a minimal provider-agnostic scaffold.
-  Use when the user asks whether work should be one agent or several, wants a supervisor, subagents, handoffs, a router or a swarm, or describes the symptoms instead of the pattern: an agent with too many tools, prompt bloat, context overflow, several teams editing one system prompt, or a wish to run agents in parallel.
-  Use it before writing any orchestration code, and when reviewing, costing or debugging an existing multi-agent design.
-when_to_use: >-
-  Trigger phrases: "multi-agent architecture", "should this be multiple agents", "supervisor with subagents", "agent handoffs", "agent router", "LangGraph state graph", "deepagents", "split this agent up", "too many tools on one agent", "cost of a multi-agent system", "architecture decision record for agents", "review my multi-agent design", "debug my LangGraph supervisor".
-  Writing a single agent with tools, or fixing one node in a graph that is already designed, is not this skill.
+  Select and specify a multi-agent architecture for LangChain and LangGraph (subagents, handoffs, skills, router or custom workflow) and deliver an architecture decision record with a call and token cost model and a minimal provider-agnostic scaffold.
+  Make sure to use this skill whenever the user asks whether work should be one agent or several, wants a supervisor, subagents, handoffs, a router or a swarm, mentions deepagents or a LangGraph state graph, or describes the symptoms instead of the pattern (an agent with too many tools, prompt bloat, context overflow, several teams editing one system prompt, agents that should run in parallel). Use it before writing orchestration code and when reviewing, costing or debugging an existing multi-agent design.
+  A single agent with tools, or one node in an already designed graph, is not this skill.
 argument-hint: "[system description, or path to existing LangGraph code]"
 model: opus
 effort: high

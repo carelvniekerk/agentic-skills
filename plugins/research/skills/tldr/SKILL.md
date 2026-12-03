@@ -2,10 +2,8 @@
 name: tldr
 description: >-
   Condense a finished research brief into a short TL;DR in the conversation: the bottom line, the findings that carry it, how far to trust it and what is still open, taken only from the brief and its provenance record.
-  Use after research:deep-research, or when the user says "tldr", "tl;dr", "summarise the brief", "give me the short version" or "what did the research find" about a brief that already exists.
-when_to_use: >-
-  Trigger phrases: "tldr", "tl;dr", "short version of the brief", "summarise what you found", "what's the upshot", "bottom line of the research".
-  Researching a topic from scratch belongs to deep-research, explaining a paper for a non-specialist to eli5, and summarising an arbitrary document that is not a research brief is answered directly.
+  Make sure to use this skill whenever the user says "tldr", "tl;dr", "summarise the brief", "give me the short version", "what's the upshot" or "what did the research find" about a brief that already exists, and after research:deep-research finishes.
+  Researching from scratch belongs to deep-research, explaining a paper for a non-specialist to eli5, and summarising a document that is not a research brief is answered directly.
 argument-hint: <path or slug of the brief; default is the newest brief in the output directory>
 model: sonnet
 allowed-tools: Read Glob

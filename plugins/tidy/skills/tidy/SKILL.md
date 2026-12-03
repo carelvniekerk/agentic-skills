@@ -1,6 +1,9 @@
 ---
 name: tidy
-description: Audits and cleans up a Claude setup in five parts (interface, memory and context, skills, connectors, scheduled tasks), then shows one checklist page where the user ticks what to change. Use when the user says /tidy:tidy, "clean up my Claude", "audit my setup", "my Claude is bloated", "too many skills", "too many connectors", "declutter my sidebar", or wants a setup review. Changes nothing without a tick. Consolidating memory alone is dreaming:dream, and removing one named skill is a direct edit.
+description: >-
+  Audit and clean up a Claude setup in five parts (interface, memory and context, skills, connectors, scheduled tasks), then show one checklist page where the user ticks what to change. Nothing changes without a tick.
+  Make sure to use this skill whenever the user says /tidy:tidy, "clean up my Claude", "audit my setup", "my Claude is bloated", "too many skills", "too many connectors" or "declutter my sidebar", or asks for a review of their skills, connectors, memory or scheduled tasks, even if they do not say "tidy".
+  Consolidating memory alone is dreaming:dream, and removing one named skill is a direct edit.
 ---
 
 # /tidy:tidy

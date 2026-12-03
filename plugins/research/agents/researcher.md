@@ -5,6 +5,7 @@ description: >-
   Spawned by research:deep-research, research:literature-review, research:source-comparison and research:paper-code-audit for their evidence step.
   Use it when a research task needs sources gathered into a file, not for a quick lookup answered in the conversation.
 tools: WebSearch, WebFetch, Read, Write, Glob, Grep
+maxTurns: 40
 model: sonnet
 color: blue
 ---

@@ -2,9 +2,7 @@
 name: peer-review
 description: >-
   Write a severity-graded peer review (FATAL, MAJOR, MINOR) of a research paper, preprint, draft or research brief, with quoted passages, questions for the authors, a verdict and a revision plan, using the research:reviewer agent.
-  Use when the user asks to peer review a paper, says "what would reviewers say", "reviewer 2 this", "pre-submission check" or "would this pass review at NeurIPS", or wants feedback on a paper draft before submission.
-when_to_use: >-
-  Trigger phrases: "peer review this paper", "review my paper", "what would reviewers say", "pre-submission check", "simulate a reviewer", "reviewer 2 this", "would this pass review", "critique this preprint".
+  Make sure to use this skill whenever the user asks to peer review or critique a paper, says "what would reviewers say", "reviewer 2 this", "pre-submission check" or "would this pass review at NeurIPS", or wants feedback on a paper draft before submission, even if they do not say "peer review".
   Code review, pull request review and reviewing a function or diff are not this skill.
 argument-hint: <paper path, arXiv ID or URL>
 allowed-tools: WebSearch WebFetch Read Write Bash(mkdir *) Agent

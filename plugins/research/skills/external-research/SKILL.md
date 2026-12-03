@@ -2,10 +2,8 @@
 name: external-research
 description: >-
   Look up current external evidence on the web and in academic sources (arXiv, Semantic Scholar, GitHub, official documentation) and answer in the conversation with a URL for every claim.
-  Use when the user asks about a recent release, the current state of a model, library, benchmark or price, "what's the latest on", "is there a paper on", "find a paper that", or wants a claim checked against external sources, even if they do not say "search".
-when_to_use: >-
-  Trigger phrases: "look this up online", "what's the latest on", "is there a paper on", "find a paper that shows", "search arXiv for", "what's current in", "check whether this is still true", "find an implementation of".
-  Searching the current repository or local files is not this skill. A full brief belongs to deep-research and a survey of papers to literature-review.
+  Make sure to use this skill whenever the user asks about a recent release or the current state of a model, library, benchmark or price, "what's the latest on", "is there a paper on", "find a paper that", "check whether this is still true" or "find an implementation of", or wants a claim checked against external sources, even if they do not say "search".
+  Searching the current repository is not this skill. A full brief belongs to deep-research and a survey of papers to literature-review.
 allowed-tools: WebSearch WebFetch
 ---
 
