@@ -158,6 +158,8 @@ It cannot see Bash, so you do not edit a locked test or the marker through Bash 
 ## Phase 3: implement
 
 Build to the design's structure and boundary checks, and add nothing the criteria do not ask for.
+Before you add a method or branch to an existing class or module, check it against that module's responsibility in the design.
+When it does not fit, put it in a new unit and name that unit in the report, because a design that says where things belong only holds if the implementation follows it.
 Use the orchestration agents, with a brief that states the task, what to return and what to leave out:
 
 - `orchestration:repo-map` before a change that spans more than one module.

@@ -36,25 +36,31 @@ What the system must do and why, in a short paragraph, with the constraints and 
 2. Forces.
 The conflicts the design resolves, each with the quality attribute it affects and a measurable target.
 3. Structure.
-The packages and the layer each belongs to, the direction of every dependency, the ports and the composition root.
+The packages and the layer each belongs to, with one sentence of responsibility per package, the direction of every dependency, the ports and the composition root.
+A responsibility sentence names one reason to change, because the change-mode review checks each new public member against it.
 Add a diagram only where it shows something the prose does not, and use C4 level names if it does.
-4. Boundary checks.
+4. Invariants.
+Rules that must hold whatever the caller does, such as a battery that never discharges below its reserve.
+Give each one the rule, the module that owns it and the ways a caller could bypass it, such as public mutable state.
+Each invariant gets an acceptance criterion whose When tries to break it through the public interface.
+Delete the section when the design has none.
+5. Boundary checks.
 The import-linter contracts, dependency-cruiser rules or equivalent checks that keep the structure, written so that a tool can run them.
-5. Pattern decisions.
+6. Pattern decisions.
 A table with one row per candidate: the pattern, the named force, the language idiom considered, the decision (used, idiom instead, rejected) and the evidence tag of the row in the pattern guide.
 State when no pattern is used.
-6. Decisions and rejected alternatives.
+7. Decisions and rejected alternatives.
 One entry per significant decision, in the ADR shape: context, decision, consequences and the alternatives considered.
 Record a disagreement the user and the design did not resolve.
-7. Acceptance criteria.
+8. Acceptance criteria.
 The table below.
-8. Unverified requirements.
+9. Unverified requirements.
 Requirements that no test can check, such as a qualitative goal or a target that needs measurement, each with how it could be checked later.
-9. Risks and open questions.
+10. Risks and open questions.
 What could invalidate the design, and what the user still has to decide.
-10. Evidence limits.
+11. Evidence limits.
 Which recommendations rest on a thin or single-source row of the guides, and which codebase facts the survey could not confirm.
-11. Design review.
+12. Design review.
 One block per review round, added by Phase 6 of the skill, in the format of `design-review-brief.md`.
 Delete the section if no review ran, and say why under evidence limits.
 
@@ -73,6 +79,6 @@ Leave implementation detail out, so the criterion survives a change of structure
 
 ## What the implement skill reads
 
-The implement skill reads the acceptance criteria, the structure, the boundary checks, the pattern decisions and the unverified requirements.
+The implement skill reads the acceptance criteria, the structure, the invariants, the boundary checks, the pattern decisions and the unverified requirements.
 It writes its acceptance tests from the criteria, builds to the structure, and points each reviewer at the design sections it needs.
 A design without numbered criteria cannot be built through that loop, so the skill stops and asks for them.

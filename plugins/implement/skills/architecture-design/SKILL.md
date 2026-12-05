@@ -137,6 +137,9 @@ Choose the packages, assign each to a layer, and draw every dependency towards t
 In Python, define ports as `typing.Protocol` where a boundary needs one, and build concrete classes in one composition root.
 Use the `src` layout for a package.
 In TypeScript, define ports as interfaces or type aliases owned by the inner layer, build the concrete classes in one composition root, and read `typescript.md` for the layouts, including MVC.
+Give each package one sentence of responsibility and list the invariants with their owning modules, because the reviewer holds later changes to both.
+In Python, record ruff `SLF001` as the check that keeps callers out of private state, and say in the design that a project `ruff.toml` replaces the global one and must keep the rule.
+In TypeScript, use `private`, `#` fields and `readonly`, and name no lint rule, because none was checked.
 Record the boundaries as checks that a tool can run, with import-linter contracts as the Python default and Biome import patterns as the TypeScript default, because a boundary that only exists in a diagram erodes.
 dependency-cruiser is the alternative for cycles and whole-graph rules, and it passes silently on a TypeScript 7 project, so follow the caveat in `typescript.md` before you record it as the check.
 Do not set numeric limits for coupling or cohesion, since the evidence behind such limits is for fault prediction on specific datasets and not for one change.
@@ -165,6 +168,7 @@ Zero accepted patterns is a valid result.
 
 Read `${CLAUDE_SKILL_DIR}/references/design-template.md` and fill in the sections that apply.
 The acceptance criteria are the part `implement:implement` depends on, so write each one as an ID (`AC-1`), an observable given, when and then, and the test level that would check it.
+Write one criterion per invariant, whose When tries to break it through the public interface.
 A requirement that no test can check goes under unverified requirements and not into the criteria.
 Create the design directory with `mkdir -p` if it does not exist, and read any existing file at the path before writing, and ask before overwriting it.
 

@@ -162,7 +162,7 @@ Decide whether the change conforms to the design's structure, dependency directi
 | Part | `test-reviewer` | `code-reviewer` | `architecture-reviewer` |
 | --- | --- | --- | --- |
 | Design sections: acceptance criteria | Yes | Yes | Yes |
-| Design sections: structure, boundary checks, pattern decisions | No | Pattern decisions only | Yes, all three |
+| Design sections: structure, invariants, boundary checks, pattern decisions | No | Pattern decisions only | Yes, all four |
 | Diff and changed files | Yes | Yes | Yes |
 | Test, lint and type-check output | Yes | Yes | Yes |
 | Locked paths and hash check | Yes | Locked paths only | No |

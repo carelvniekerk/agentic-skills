@@ -57,10 +57,16 @@ An attribute with no target belongs under unverified requirements, and its prese
 Each criterion has an ID, an observable given, when and then, and a test level.
 A criterion no test could check is BLOCKING.
 Two criteria that contradict each other, and a requirement in the context section that no criterion or unverified requirement covers, are BLOCKING.
-6. Consistency with the code.
+6. Invariants.
+Each invariant in the design names its owning module and has an acceptance criterion that tries to break it through the public interface.
+An invariant with no owner or no such criterion is BLOCKING.
+7. Responsibilities.
+Each package states one responsibility.
+A package with none, or one whose responsibility names more than one reason to change, is MINOR.
+8. Consistency with the code.
 Where the design makes a claim about the existing code, read the code and compare.
 A claim you could not confirm goes under `Not judged`.
-7. Scope.
+9. Scope.
 Flag structure the requirement does not ask for.
 
 Do not apply numeric limits for coupling or cohesion, and do not review the requirement itself.
@@ -75,8 +81,10 @@ Fowler treats inverting the data layer as optional, while Cockburn, Martin and P
 2. Module boundaries.
 Compare the new files and imports with the package-to-layer assignment in the design.
 Flag a new cross-package import the design does not allow, and a public name that now exposes an internal detail.
+Flag a new public function, method or class in a module whose stated responsibility in the design does not include it, even when no new file or import appears, and treat it as BLOCKING.
+When the design states no responsibility for the module, say so under `Not judged` and do not raise a finding.
 3. The checks themselves.
-Flag a new `ignore_imports` entry, a loosened or deleted import-linter contract, a function-local import added to avoid a cycle, and a `type: ignore` or lint suppression on a boundary.
+Flag a new `ignore_imports` entry, a loosened or deleted import-linter contract, a function-local import added to avoid a cycle, and a `type: ignore` or lint suppression on a boundary, including `# noqa: SLF001` on access to a private member.
 In a TypeScript or JavaScript project the equivalents are a loosened or deleted dependency-cruiser rule or boundary lint rule, a new entry in its allow or ignore lists, a dynamic `import()` or `require` added to avoid a cycle, and a `@ts-ignore` or lint-disable comment on a boundary.
 Weakening the check is BLOCKING unless the design records the exception.
 4. Conformance.
@@ -90,6 +98,9 @@ In TypeScript and JavaScript a function, a closure, a plain module, a discrimina
 6. Quality attributes.
 Map a change to timeouts, retries, caching or validation onto the characteristic it affects in the design.
 Judge only what the design states, because the quality model gives vocabulary and no thresholds.
+7. Invariants.
+Where the design names an invariant, flag public mutable state on its owner and any caller that changes the guarded state without going through the owner's methods.
+This is BLOCKING, because the rule then depends on every caller remembering it.
 
 Do not apply numeric limits for coupling or cohesion.
 The sources behind this review found no threshold that applies to a single diff, so a count of imports is a prompt to look closer and never a finding by itself.
