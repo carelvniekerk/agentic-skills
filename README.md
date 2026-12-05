@@ -28,6 +28,7 @@ For authoring conventions (plugin layout, frontmatter rules, semantic line break
 | `writing`        | `copyedit`, `review`                                                                                                      | `copyedit-reviewer`, `document-reviewer`   | —                                          |
 | `tidy`           | `tidy`                                                                                                                    | —                                          | —                                          |
 | `atuin`          | `history`                                                                                                                 | `shell-history`                            | `PreToolUse`                               |
+| `granola`        | `transcript`                                                                                                              | —                                          | —                                          |
 
 ### What each one does
 
@@ -41,7 +42,7 @@ Gathers environment and run-condition evidence, reads the code and the full term
 
 - **`hf`** — Hugging Face hub assistant: model and dataset profiles, prompt and chat templates, inference providers, licences, linked papers, and search for models suited to agentic or tool-use workloads.
 It bundles the official Hugging Face MCP server, see [Hugging Face MCP](#hugging-face-mcp) below.
-`orchestration` and `atuin` bundle local stdio servers.
+`orchestration` and `atuin` bundle local stdio servers, and `granola` bundles the hosted Granola server.
 
 - **`langgraph`** — multi-agent architecture selection for LangChain and LangGraph.
 Argues for a single agent first, then maps constraints onto subagents, handoffs, skills, router, or a custom workflow, and delivers an architecture decision record with an explicit call and token cost model.
@@ -157,6 +158,19 @@ The plugin registers the local `atuin mcp` server, so the server is also connect
 A `PreToolUse` hook carries the permission policy, since a plugin cannot ship permission rules: `atuin_history` is allowed, `atuin_output` and `atuin_output_search` are refused in the main session and ask inside the agent, and the thread and feedback tools are refused.
 Reading captured output needs Atuin's daemon and `[output]` capture, which the plugin does not switch on, and anything the agent reads is sent to Anthropic.
 It needs Atuin 18.25.1 or newer and `jq`, and it makes no change to your Atuin settings.
+
+- **`granola`**: finds one meeting in [Granola](https://www.granola.ai) and returns its transcript, AI summary, private notes and attendees.
+`/granola:transcript` lists the meetings that match the day, title or client, waits for your number and fetches that one meeting.
+The skill returns the record to the task that called it and writes nothing, so filing and duplicate checks stay in the calling skill, which can use `granola_id` for that.
+Its description is worded to fire on any task built on a meeting, such as minutes, a follow-up email or a knowledge-base note, even when you do not say Granola, but a description is a probabilistic trigger, so a skill that must always look up the meeting should name `granola:transcript` itself.
+`Me` becomes your display name, which the skill takes from Granola's account info, and `Them` is renamed only when the attendee list shows exactly two people.
+The tool names the skill calls were taken from an earlier version of the integration and have not been checked against the live server yet.
+Because you confirm the meeting from a numbered list, the skill's `allowed-tools` grant ends before the summary and transcript calls, so Claude Code may ask permission for those two [Likely].
+A `PreToolUse` allow hook for the read-only Granola tools would remove the prompts, and the plugin does not ship one.
+The plugin registers `https://mcp.granola.ai/mcp` with no `Authorization` header, so `/mcp` runs the browser login.
+The transcript tool needs a paid Granola plan, and without it you get the summary and notes.
+A transcript carries speech from third parties to a hosted service and then to Anthropic, so check DSGVO and any client agreement before you use it on a client meeting.
+The trigger and near-miss cases are in `plugins/granola/evals`, and they have not been run.
 
 ## Install
 

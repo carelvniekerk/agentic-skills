@@ -81,13 +81,18 @@ agentic-skills/
     │   ├── .claude-plugin/plugin.json
     │   ├── skills/           tidy (references/checks.md, findings-schema.md, scripts/gather_local.py, build_page.py, assets/page.html)
     │   └── evals/            trigger and near-miss cases for tidy
-    └── atuin/
+    ├── atuin/
+    │   ├── .claude-plugin/plugin.json
+    │   ├── .mcp.json         the local atuin mcp server (stdio)
+    │   ├── skills/           history
+    │   ├── agents/           shell-history.md
+    │   ├── hooks/            hooks.json + atuin-guard.sh
+    │   └── tests/            acceptance.sh
+    └── granola/
         ├── .claude-plugin/plugin.json
-        ├── .mcp.json         the local atuin mcp server (stdio)
-        ├── skills/           history
-        ├── agents/           shell-history.md
-        ├── hooks/            hooks.json + atuin-guard.sh
-        └── tests/            acceptance.sh
+        ├── .mcp.json         the hosted Granola mcp server (http, OAuth, no header)
+        ├── skills/           transcript
+        └── evals/            trigger and near-miss cases for transcript
 ```
 
 Every plugin directory is self-contained.
@@ -98,7 +103,7 @@ The authoring meta-skills live in the `meta` plugin like everything else, so the
 
 ---
 
-## The Eighteen Plugins
+## The Nineteen Plugins
 
 | Plugin           | Contains                                                                                                                   | Invoked as                     |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
@@ -120,6 +125,7 @@ The authoring meta-skills live in the `meta` plugin like everything else, so the
 | `writing` | copyedit: a deterministic prose lint with a compare mode, English and German references, English and German catalogues of AI tells, and a four-pass copyedit of finished client deliverables that ends only when the read-only `copyedit-reviewer` agent returns CLEAR. review: a pre-send review that runs before the copyedit, briefs the read-only Opus `document-reviewer` agent on a client document, checks each finding against the file and writes a numbered checklist to `docs/review-<slug>-YYYY-MM-DD.md` to work through by number. It never declares a document clear. No hooks | `/writing:copyedit`, `/writing:review` |
 | `tidy` | tidy: audits a desktop setup in five parts (interface, memory and context, skills, connectors, scheduled tasks) and builds one dark checklist page. Memory, CLAUDE.md and rules changes come from a propose-only `dreaming:dream` run. Applies only ticked rows after a yes in chat. Skill only; has no plugin dependencies, needs the `uv` binary on `PATH`, and uses `dreaming:dream` or `desktop-dreamer:dream` when either is installed; needs the desktop app's session tools | `/tidy:tidy` |
 | `atuin` | history, plus 1 Haiku agent (shell-history) and hooks: a PreToolUse guard that carries the permission policy for the Atuin tools, because a plugin cannot ship permission rules. Registers the local `atuin mcp` server in `.mcp.json`, which also connects it in the main session, because a plugin agent ignores `mcpServers`. Needs Atuin 18.25.1 or newer and `jq`, and it changes no Atuin setting. `history` runs the agent as a forked skill | `/atuin:history` |
+| `granola` | transcript: finds one meeting in Granola, shows a numbered list, waits for the user's pick and returns its transcript, AI summary, private notes and attendees to the calling task, with `Me` and `Them` relabelled by fixed rules. Returns only and files nothing. Its description is worded to fire on any task built on a meeting, such as minutes, a follow-up or a knowledge-base note. Registers the hosted Granola MCP server in `.mcp.json`, which needs an OAuth login through `/mcp`, and the transcript tool needs a paid Granola plan. Transcripts carry third-party speech to a hosted service, so DSGVO applies. Skill only, no agents or hooks | `/granola:transcript` |
 
 Plugin skills are **always** namespaced by the plugin name.
 The plugin's `name` field is therefore the slash prefix your future self types every day — keep it short.
@@ -231,7 +237,7 @@ Adding an explicit `version` pins the plugin to that string and installs stop up
 ## Bundled MCP Servers
 
 A plugin may ship an MCP server in `<plugin>/.mcp.json` at the plugin root.
-`hf` is the example here, registering the official Hugging Face server (`orchestration` and `atuin` ship local stdio servers too):
+`hf` is the example here, registering the official Hugging Face server (`orchestration` and `atuin` ship local stdio servers, and `granola` ships a hosted http server with OAuth too):
 
 ```json
 {

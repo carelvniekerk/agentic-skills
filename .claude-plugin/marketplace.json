@@ -115,6 +115,12 @@
       "source": "./plugins/atuin",
       "category": "workflow",
       "tags": ["atuin", "shell-history", "mcp", "subagents", "hooks", "terminal"]
+    },
+    {
+      "name": "granola",
+      "source": "./plugins/granola",
+      "category": "workflow",
+      "tags": ["granola", "meetings", "transcript", "mcp", "notes"]
     }
   ]
 }

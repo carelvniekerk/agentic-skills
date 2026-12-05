@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "granola",
+  "description": "Finds one meeting in Granola and returns its transcript, AI summary, private notes and attendees to the calling task. The plugin registers the hosted Granola MCP server, and the transcript skill fires whenever a task builds on a meeting, such as minutes, a follow-up or a knowledge-base note. It lists the matching meetings, waits for the user to pick one and files nothing. Transcripts need a paid Granola plan, and they carry third-party speech to a hosted service, so check DSGVO and client agreements first.",
+  "author": {
+    "name": "Carel van Niekerk",
+    "email": "code@carelvniekerk.com",
+    "url": "https://github.com/carelvniekerk"
+  },
+  "homepage": "https://github.com/carelvniekerk/agentic-skills",
+  "repository": "https://github.com/carelvniekerk/agentic-skills",
+  "license": "MIT",
+  "keywords": ["granola", "meetings", "transcript", "mcp", "notes"]
+}
