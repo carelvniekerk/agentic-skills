@@ -137,6 +137,9 @@ The plugin's `name` field is therefore the slash prefix your future self types e
 Add a new skill to the plugin that matches its **primary function**, not the language ecosystem it touches.
 A skill about Python dotfiles belongs in `config`, not a new `python` plugin.
 
+Build a requested hook, agent, skill or MCP server as a plugin in this repository, never as a file in `~/.claude` or a dotfiles repository, because only a plugin is installable and travels with the marketplace.
+If an inherited plan places the work outside a plugin, raise the conflict before building.
+
 Create a new plugin only when no existing one fits, and only when you would want to install it independently of the others.
 A plugin is the unit of installation and of context cost — every enabled plugin's skill descriptions load on every turn.
 Two skills that are always wanted together belong in one plugin; a skill you would want in only one project belongs in its own.
