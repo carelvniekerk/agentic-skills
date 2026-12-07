@@ -425,6 +425,33 @@ check "autoMemoryEnabled false in project settings" silent \
 check "CLAUDE_CODE_DISABLE_AUTO_MEMORY=1" silent \
   "$(CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 run_nudge "$(nudge_event "never push")")"
 
+echo
+echo "retro skill and dreamer wiring"
+PLUGIN="$HERE/.."
+RETRO="$PLUGIN/skills/retro/SKILL.md"
+DREAMER="$PLUGIN/agents/dreamer.md"
+DREAM="$PLUGIN/skills/dream/SKILL.md"
+front() { awk '/^---$/{n++; next} n==1' "$1"; }
+yes_no() { if "$@" >/dev/null 2>&1; then echo yes; else echo no; fi; }
+
+check "retro: name is retro" yes "$(yes_no grep -qx 'name: retro' "$RETRO")"
+check "retro: user-invoked only" yes "$(yes_no grep -qx 'disable-model-invocation: true' <(front "$RETRO"))"
+check "retro: tools have no Bash beyond find and date" yes \
+  "$(front "$RETRO" | grep '^allowed-tools:' | grep -qE 'Bash\((find|date) \*\)' && ! front "$RETRO" | grep '^allowed-tools:' | grep -qE 'Bash\((rm|git|cp|mv)' && echo yes || echo no)"
+check "retro: writes only under memory/retro" yes "$(yes_no grep -q 'memory/retro/' "$RETRO")"
+check "retro: no MEMORY.md pointer rule" yes "$(yes_no grep -q 'MEMORY.md. pointer for a retro note' "$RETRO")"
+check "retro: same-session count guard" yes "$(yes_no grep -q 'already holds this session' "$RETRO")"
+check "retro: all five categories" yes \
+  "$(for c in navigation automated-checks coding-standards tool-economy information-access; do grep -q "\`$c\`" "$RETRO" || { echo no; exit; }; done; echo yes)"
+check "retro: all five fix kinds in the schema" yes \
+  "$(grep -q 'fix_kind: <check | prose | pointer | tooling | access>' "$RETRO" && echo yes || echo no)"
+check "dreamer: reads retro notes" yes "$(yes_no grep -q '^## Retro findings' "$DREAMER")"
+check "dreamer: a check is never staged as prose" yes "$(yes_no grep -q 'Never stage prose for it' "$DREAMER")"
+check "dreamer: report has a Setup changes heading" yes "$(yes_no grep -q 'Global, Setup changes, Flags and Deletions' "$DREAMER")"
+check "dream: shows Setup changes as advice only" yes "$(yes_no grep -q 'Setup changes section in full' "$DREAM")"
+check "retro skill has no em or en dash" yes \
+  "$(grep -q -e $'\xe2\x80\x94' -e $'\xe2\x80\x93' "$RETRO" && echo no || echo yes)"
+
 printf '\n%s passed, %s failed\n' "$pass" "$fail"
 ((fail == 0))
 ((fail == 0))

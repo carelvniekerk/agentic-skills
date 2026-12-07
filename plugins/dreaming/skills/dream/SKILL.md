@@ -65,8 +65,8 @@ This is the default, and `all` repeats it per project.
 
 1. If `<project>/dream-staging/REPORT.md` exists, an earlier pass was never applied.
 Ask whether to apply it now, discard it, or start a new pass, and do not overwrite it silently.
-2. Count the fact files and the lines of `MEMORY.md`.
-If there are fewer than two fact files and `MEMORY.md` is under 40 lines, tell the user there is little to consolidate and ask before spending a subagent run.
+2. Count the fact files, the lines of `MEMORY.md` and the retro notes in `<memory>/retro/`.
+If there are fewer than two fact files, `MEMORY.md` is under 40 lines and there is no retro note, tell the user there is little to consolidate and ask before spending a subagent run.
 3. Read the epoch in the state file, or use 0 if it does not exist.
 4. Start `dreaming:dreamer` with the Agent tool in the background, so the user sees it work and can carry on.
 The brief gives the memory directory, the staging directory, the state file path, the project root, the global instructions file and the epoch, and says which project it is.
@@ -103,7 +103,7 @@ If it says memory and the project files are clean, record the pass (step 8) and 
 For each staged file directly in the staging directory, run `diff -u` against the memory file of the same name, and treat a file with no counterpart as new.
 For each file below `<staging>/project/`, run `diff -u` against `<project root>/<same relative path>`, and treat a file with no counterpart as new only when it sits below `.claude/rules/` and a report entry marks it as a new file, and as an anomaly otherwise.
 If `<staging>/global/CLAUDE.md` exists, run `diff -u` against `~/.claude/CLAUDE.md` as a third set.
-Show the user the report's headings with counts, then the Weights entries, then the memory diff, the project file diff and the global diff, in that order.
+Show the user the report's headings with counts, then the Weights entries, then the Setup changes section in full, which holds the proposals from retro notes and is advice only, so nothing in it is applied by this skill, then the memory diff, the project file diff and the global diff, in that order.
 Open with the part the user will least want to hear, such as a lesson repeated within one session, a proposed deletion of a fact they may still rely on, a merge that loses wording, or a promotion that publishes a memory to the whole team.
 3. Check the proposal before asking.
    - Memory set: every staged fact file has `name`, `description` and `metadata.type` frontmatter, and a staged `MEMORY.md` holds only one-line pointers.

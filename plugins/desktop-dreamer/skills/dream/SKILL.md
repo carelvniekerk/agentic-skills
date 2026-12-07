@@ -102,6 +102,7 @@ When two lines conflict and the order does not settle it, ask the user rather th
 - Keep every file under 49,152 bytes, counted in UTF-8 bytes, with a margin, so an oversize write is never attempted.
 Keep `/profile.md` to 300 words and each `description:` line to about 150 characters.
 `/profile.md`, `/preferences.md` and the list of descriptions load into every chat, so show those first and do not let a merge make them longer.
+- Files under `/retro/` are handled under "Retro files" below and never merged with notes.
 - Files under `/notes/` come from `desktop-dreamer:note` and carry `metadata.recurrence`, `metadata.occurrences` and `metadata.last_seen`.
 When you merge two of them, add their `recurrence` counts and join their `occurrences` lists, and never lower either.
 List every note with a recurrence of two or more, or with two occurrences from one session id, first in the diff, because it shows feedback that did not hold.
@@ -111,6 +112,23 @@ Turn a note into an instruction suggestion only as described under "Instruction 
 Write B first and ask about A separately.
 - Scan every proposed body for API keys, tokens, passwords, and financial or ID numbers, and propose removing what you find.
 The tool does not refuse them (a test stored `api_key=sk-test-0000` without complaint), so this scan is the only defence.
+
+### Retro files
+
+Files under `/retro/` come from `desktop-dreamer:retro`.
+They hold the agent's own observations about the environment, with `metadata.origin: retro`, `repo`, `category`, `target`, `fix_kind`, `severity`, `recurrence` and one occurrence per chat id.
+Never rewrite or merge them, and treat two files with the same `repo`, `category`, `target` and `fix_kind` as duplicates to flag.
+A file seen in two or more distinct chats is a candidate, and a file seen once is only watched.
+Rank candidates by recurrence and then `severity`, and tag a ranking that rests on `severity` with `[Guessing]`.
+Show them in a "Setup changes" section, grouped by `target` and with each file's occurrence dates and chat ids, and end it with the files seen once, one line each.
+Route by `fix_kind`:
+
+- `prose`: an instruction suggestion under the next heading, when it is about how the user works with Claude or about a repository's rules.
+- `check`, `pointer`: wording for the repository's `CLAUDE.md`, standards file, hook or linter configuration, for the user to apply in Claude Code. A check is a hook, linter rule or CI job and never prose, because a check is enforced and prose is not. No tool here can add one.
+- `tooling`, `access`: advice only, such as installing a connector or sharing a folder.
+
+None of this is written anywhere by this skill.
+Pair a retro file with a proposed deletion only when the user says the change was made, and default to none.
 
 ### Instruction suggestions
 

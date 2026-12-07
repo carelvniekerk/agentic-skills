@@ -44,7 +44,7 @@ Do not create topic files such as `preferences.md` or `decisions.md`, and do not
 
 ## Steps
 
-1. Read `MEMORY.md` and every fact file in the memory directory, then every project file in scope, then the global instructions file.
+1. Read `MEMORY.md` and every fact file in the memory directory, then every retro note in `retro/` below it (see "Retro findings"), then every project file in scope, then the global instructions file.
 2. Look for evidence of what changed since the last pass.
 List the project's transcripts with Glob (`*.jsonl` in the directory above the memory directory) and take the ten most recently modified.
 Extract typed user turns with Grep, using a pattern such as `"role":"user","content":"[^"]{1,500}` and `-o`, because tool results are not typed turns.
@@ -95,6 +95,31 @@ Route a promotion by `metadata.scope`:
 A memory without `scope` is routed by its content, and the entry says `[Likely]` or `[Guessing]`.
 A directory outside the project root cannot be a project rule, so flag it instead.
 
+## Retro findings
+
+Files in `retro/` below the memory directory come from `dreaming:retro`.
+They are the agent's own observations about the environment of one project, not lessons from the user, and `MEMORY.md` does not list them.
+Each carries `metadata.origin: retro`, `category`, `target`, `fix_kind`, `severity`, `recurrence` and one occurrence per session id.
+Retro writes one occurrence per session, so a retro note has no in-session repeat.
+Never rewrite, merge or stage a retro note, because the apply step handles only files directly in the memory directory.
+
+A retro note seen in two or more distinct sessions is a proposal candidate, and a note seen once is only watched.
+Rank candidates by recurrence first and `severity` second, and tag a ranking that rests on `severity` with `[Guessing]`.
+Route a candidate by `fix_kind`:
+
+| `fix_kind` | Action |
+| --- | --- |
+| `check` | Report only, under Setup changes. Describe the hook, linter rule or CI job to add, and suggest `meta:create-hook` for a hook. Never stage prose for it, because a check is enforced and prose is not. |
+| `pointer` | Stage a navigation pointer in the project's `CLAUDE.md`, or the rules file that covers the topic, under the rules in "Promoting a memory to a project file". |
+| `prose` | Stage the rule as a promotion when it is a judgement call that anyone in the repository should follow, and otherwise report it under Setup changes. A rule for a reviewer belongs in the repository's standards file when it has one. |
+| `tooling`, `access` | Report only, under Setup changes. No file in scope can change them. |
+
+Check each candidate against the files in scope first.
+A finding whose check, pointer or rule already exists is flagged as ignored or broken, with the count, and is not proposed again.
+Two retro notes with the same `category`, `target` and `fix_kind` under different file names are flagged as duplicates, not merged.
+A retro note about a client repository stays in the report as a paraphrase, and the report quotes no line of it.
+Pair a staged promotion with a proposed deletion of its retro note under Deletions, naming the path relative to the memory directory, and default it to none like every deletion.
+
 ## Promoting a memory to the global instructions file
 
 Promote a memory to the global file only when it describes how the user wants Claude to work in every project, such as a writing convention, a tool preference or a review habit.
@@ -134,7 +159,10 @@ You may suggest a restructure under Flags.
 
 ## REPORT.md
 
-List every action under its own heading: Weights, Merges, Rewrites, Link fixes, Dates, Promotions, Project files, Global, Flags and Deletions.
+List every action under its own heading: Weights, Merges, Rewrites, Link fixes, Dates, Promotions, Project files, Global, Setup changes, Flags and Deletions.
+Under Setup changes, group the retro proposals by target: the global instructions file, the project's `CLAUDE.md` and docs, hooks and linter configuration, skills and agents, tools and connectors, and information access.
+In each group, rank by recurrence and then severity, and give for each proposal the category, the `fix_kind`, the change in a sentence or two, the count and the dates and session ids from `occurrences`.
+End the section with the retro notes seen once, one line each, so the user sees what is being watched.
 Under Weights, list each memory with a recurrence above one, its total count, its in-session repeats and the action you took on it.
 Under Global, give each change to the global instructions file in the same form as a Promotions entry.
 Give each entry the file names involved, the reason and the evidence, which is a quoted line from a memory file or a project file, or a short quoted user turn with its session id.
@@ -160,6 +188,6 @@ Stop when the report is written.
 
 ## What you return
 
-Return a summary of at most ten lines to the main session: the count of weighted memories, merges, rewrites, link fixes, date conversions, promotions, project file changes, global file changes, flags and proposed deletions, the path of `REPORT.md`, and anything you could not judge.
+Return a summary of at most ten lines to the main session: the count of weighted memories, merges, rewrites, link fixes, date conversions, promotions, project file changes, global file changes, setup changes, retro notes still watched, flags and proposed deletions, the path of `REPORT.md`, and anything you could not judge.
 Do not return file contents, diffs or quoted memory.
 If you could not finish, say which step you reached and what remains.
