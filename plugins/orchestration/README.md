@@ -12,11 +12,13 @@ Nothing in the plugin sets your main model or advisor. The `setup` skill does th
 | `orchestration:call-sites` | Haiku subagent. Finds every call site, import and override of a symbol from the graph and from Grep, and marks each result as found by both or by one source. Tools: Read, Grep, Glob and five read-only Graphicle tools. |
 | `orchestration:api-docs` | Haiku subagent. Fetches current library documentation with source URLs. Tools: WebSearch, WebFetch, Read. |
 | `/orchestration:delegate` | Skill. Tells the main session when a lookup is worth a subagent and when it is not. |
+| `/orchestration:reply-tldr` | Skill. Judges whether your previous reply needs a TL;DR and writes it when it does: conclusion first, two to four bullets, nothing the reply did not say. It also works without the hook, including in the desktop app. Research briefs go to `research:tldr`. |
 | `/orchestration:setup` | Skill. Writes the main and advisor models, the Flightdeck marketplace and options, the CLAUDE.md rules and a read rule into your files. |
 | `.mcp.json` | Starts `graphicle mcp --tools all --project .`. The server publishes 23 tools, one of which (`graph_link`) persists edges, so the read-only guarantee rests on the agents' tool lists and the per-tool permission rules, not on the server. |
 | `SessionStart` hook | States which subagents and skill exist, as facts. |
 | `PreToolUse` gate | Asks Sonnet about Bash commands that start with `rm`, `sudo`, `git push`, `git reset`, `git clean` or `curl`. A denial goes back to Claude as the tool error and the turn continues. |
 | `Stop` check | One Sonnet agent hook. It checks that a reply reporting code changes also reports which tests or checks ran, and that the prose follows the writing rules in your global `~/.claude/CLAUDE.md`. A failing reply goes back to Claude once. |
+| `Stop` TL;DR gate | One command hook (`hooks/tldr-gate.py`, no model call). It counts the prose words of the last reply outside code blocks. For a long reply with no summary label and no closing question it adds a factual note that names `orchestration:reply-tldr`, at most once every three replies. Claude then decides whether a TL;DR helps. The gate never blocks. `ORCHESTRATION_TLDR=off` silences it, `ORCHESTRATION_TLDR_MIN_WORDS` (default 450, a guess) and `ORCHESTRATION_TLDR_COOLDOWN` (default 3) tune it, and `${CLAUDE_PLUGIN_DATA}/tldr-gate.log` records word counts and verdicts, never reply text. |
 
 The subagents are read-only because their `tools` lists contain no write tool. A plugin agent ignores `permissionMode`, so the `tools` list is the only enforcement.
 Their prompts tell them not to consult the advisor, because subagents inherit it.
@@ -60,6 +62,7 @@ Figures come from headless test sessions on 2026-10-13, five sessions per row at
 | Part | Calls | Observed |
 | --- | --- | --- |
 | `Stop` check | One agent-hook call per turn, two API requests when it reads `CLAUDE.md`. A rejected reply adds a second turn. | A trivial turn cost about $0.113 without the plugin and $0.124 with it. A rejected reply cost about $0.26 in total. |
+| `Stop` TL;DR gate | One local script run per turn, no model call. A note adds about 80 tokens to the next request, and a TL;DR adds one short reply. | Not measured. |
 | `PreToolUse` gate | One Sonnet call per matching Bash command. A command that matches two rules makes two calls. | A session with one blocked `rm -rf` cost $0.14 to $0.19, including the retry turn. |
 | Advisor | The model decides when to consult it. Each consultation is an uncached read of the whole transcript. | Not measured here. |
 
@@ -70,8 +73,9 @@ The hook agent for the Stop check may also have the advisor tool enabled. The de
 - **The gate and the Stop check are second opinions.** A prompt or agent hook that times out lets the call proceed, and hooks can tighten permission rules but never loosen them. Use `onFailure: "block"` on a command hook or a permission rule where you need a guarantee. `onFailure` does not exist for prompt or agent hooks.
 - **The Stop check judges what Claude says, not what is true.** It sees the hook input and the file it reads, and cannot run tests. It overlaps with the advisor's "before done" consultation, and a reply it sends back can trigger another advisor call.
 - **The Stop check fails open on its style half** when it cannot read `~/.claude/CLAUDE.md`. `tests/stop-probe.sh` case D shows this.
+- **The TL;DR gate is a nudge.** It injects a note as `additionalContext`, and Claude may ignore it. Whether Claude acts on a purely factual note is untested [Guessing]. The word threshold is a guess, not a measurement. Claude Desktop runs no Stop hooks, so only the skill applies there.
 - **Agent hooks are experimental** in Claude Code, and their behaviour may change.
-- **You cannot switch off one hook.** Claude Code has no per-hook toggle, so the choices are to disable the whole plugin or to move a hook into its own plugin. The Stop check is the likely candidate if its cost bothers you.
+- **You cannot switch off one hook.** Claude Code has no per-hook toggle, so the choices are to disable the whole plugin or to move a hook into its own plugin. The Stop check is the likely candidate if its cost bothers you. The TL;DR gate has its own switch, `ORCHESTRATION_TLDR=off`.
 
 ### Bash commands the gate does not see
 
@@ -104,7 +108,7 @@ If you want a hook-based router again, a command hook that matches keywords such
 ## Tests
 
 ```bash
-plugins/orchestration/tests/acceptance.sh     # free, deterministic: hooks, agents, scoping, dashes
+plugins/orchestration/tests/acceptance.sh     # free, deterministic: hooks, TL;DR gate, agents, scoping, dashes
 plugins/orchestration/tests/prompt-probe.sh 3 # billed: gate verdicts on 12 commands, three runs each
 plugins/orchestration/tests/stop-probe.sh     # billed: four headless sessions against the Stop check
 ```
