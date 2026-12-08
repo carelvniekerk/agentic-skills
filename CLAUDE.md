@@ -75,7 +75,7 @@ agentic-skills/
     ├── writing/
     │   ├── .claude-plugin/plugin.json
     │   ├── skills/           copyedit (references/english.md, german.md, ai-tells.md, ai-tells-de.md, scripts/prose-lint.py), review, write (references/structures.md, document-tells.md)
-    │   ├── agents/           copyedit-reviewer.md, document-reviewer.md
+    │   ├── agents/           copyedit-reviewer.md, document-reviewer.md, slop-lens.md
     │   └── evals/            trigger, effect and near-miss cases for copyedit, review and write
     ├── tidy/
     │   ├── .claude-plugin/plugin.json
@@ -130,10 +130,11 @@ The authoring meta-skills live in the `meta` plugin like everything else, so the
 Plugin skills are **always** namespaced by the plugin name.
 The plugin's `name` field is therefore the slash prefix your future self types every day — keep it short.
 
-The marketplace also offers three third-party plugins, each a GitHub source pinned by `sha`: `de-slop` (MIT), `anti-slop-design-skills` (MIT) and `quiron` (AGPL-3.0, whose entry is its manifest because the repository has no `plugin.json`).
-No plugin depends on them, because `research` depends on `writing` and would pull them into every research install.
-`writing:copyedit` uses `de-slop` and `writing:review` uses `antislop-docs` through a Sonnet subagent when installed, for English documents.
-Read the upstream diff before moving a pin, and copy nothing from `quiron` into this repository.
+The marketplace also offers five third-party plugins, each pinned by `sha`: `de-slop` (MIT), `anti-slop-design-skills` (MIT), `quiron` (AGPL-3.0, whose entry is its manifest because the repository has no `plugin.json`), `kill-ai-slop` (Apache-2.0) and `my-voice` (MIT), the last two as `git-subdir` sources.
+`writing` depends on all five, so installing `writing`, or `research` which depends on it, installs them.
+`writing:write`, `review` and `copyedit` run them through the `writing:slop-lens` agent, one agent per skill, detect only.
+Read the upstream diff before moving a pin, because the lens runs the plugin's scripts, and copy nothing from `quiron` into this repository.
+`tlarcombe/check_citations` is not offered: it has no licence file and hard-codes its author's home directory.
 
 ---
 

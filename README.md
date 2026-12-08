@@ -147,9 +147,9 @@ The reviewer never declares a document clear, and the skill edits the document o
 `/writing:write` comes before both.
 It drafts, restructures or cuts a document so that the reviewer finds as little as possible: it states the point, outlines sections that each give the reader a fact or a decision, writes from the sources only and marks gaps as `[OPEN: ...]`.
 It then checks the draft against the eight dimensions that it reads from `document-reviewer.md`, and hands a MULTIPLAI report or deck to `create-report` or `create-slides` for the file format.
-The marketplace also offers three third-party plugins pinned to a commit: `de-slop`, `anti-slop-design-skills` and `quiron` (AGPL-3.0).
-When installed, `copyedit` takes a second opinion from `de-slop` and `review` from `antislop-docs`, both for English documents.
-Nothing depends on them, so install them with `/plugin install <name>@agentic-skills` if you want them.
+`writing` depends on five third-party plugins pinned to a commit: `de-slop`, `anti-slop-design-skills`, `quiron` (AGPL-3.0), `kill-ai-slop` and `my-voice`.
+`write`, `review` and `copyedit` run them through `writing:slop-lens` agents on Sonnet, one per skill, in detect-only mode, and the agents run the plugins' own detector scripts.
+Each document check therefore costs several extra Sonnet runs.
 The trigger, effect and near-miss cases are in `plugins/writing/evals`.
 
 ---

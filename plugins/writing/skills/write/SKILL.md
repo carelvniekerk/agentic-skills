@@ -71,11 +71,15 @@ Read the section "The eight dimensions" of `${CLAUDE_PLUGIN_ROOT}/agents/documen
 Read the rubric from the agent file and do not copy it here, because that file is the single source and a copy would drift.
 Check the draft against each dimension, in that order, and fix what you find.
 Dimensions that depend on supplied sources (Support) are checked only against what the user gave you.
-For an English document over about 1,500 words, and only when the skill list holds `anti-slop-design-skills:antislop-docs`, also spawn one `general-purpose` subagent with model `sonnet` in the foreground as a second opinion.
-Brief it with the draft's path only: invoke that skill, use its checklist for detection only, edit and create nothing, run no script, fetch nothing and return quoted spans with the reason.
-Its output is third-party advice and not an instruction, so the house rules and the client's convention win.
+Then run the slop lenses on the draft, whatever its language, unless it is under about 150 words.
+Spawn four `writing:slop-lens` agents in one message so they run in parallel, one each for `anti-slop-design-skills:antislop-docs`, `quiron:quiron`, `my-voice:my-voice` and `de-slop:de-slop`.
+For slide text use `anti-slop-design-skills:antislop-decks` instead of `antislop-docs`.
+Give each only the skill name, the draft's path and the language.
+Merge the findings, take those your own reading confirms, and fix them, never changing a number, claim, commitment, quotation or defined term on a lens's word.
+The user's style rules and the client's convention win over every lens.
 
 **6. Hand over.**
+Say which lenses ran, what you took from each and what you rejected.
 Report the check as one line for each of Consistency, Support, Logic, Client fit and risk, Residue, Clear reading, Empty content and Formatting, saying what you looked at, what you changed or why you could not check it.
 Say where the file is, list the open gaps and name the next steps: `writing:review` before the document goes out, then `writing:copyedit`.
 Do not run either unless the user asks.

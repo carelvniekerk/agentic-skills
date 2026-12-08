@@ -5,6 +5,8 @@ Status on 2026-12-08: Stages 1 and 2 built and uncommitted, Stage 3 not started.
 Changes against the design below: no `dependencies` entry, because `research` depends on `writing` and would pull in all three third-party plugins.
 The lens in `copyedit` uses `de-slop`, the lens in `review` uses `document-tells.md` and `antislop-docs`, and Quirón is installable but not wired in.
 Neither lens step has been run end to end.
+Superseded later the same day on Carel's instruction: `writing` has five hard dependencies and all three skills run them through `writing:slop-lens`.
+`kill-ai-slop` and `my-voice` install through `git-subdir` entries, which disproves the earlier statement that they cannot be plugins.
 Input: the five decisions in `docs/study-external-writing-tools-2026-12-08.md`, answered by Carel on 2026-12-08.
 
 ## Checked since the study

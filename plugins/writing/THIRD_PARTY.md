@@ -13,4 +13,8 @@ Short fixed expressions are quoted as trigger strings, because they are what a r
 | <https://github.com/jhuse25/anti-slop-design-skills> | MIT | `cf80583a273becde1c212bb1a2a0d133142381f5` | `skills/write/references/document-tells.md` |
 
 Nothing from <https://github.com/illien-dev/quiron> is included, because it is AGPL-3.0.
-The marketplace offers it, `de-slop` and `anti-slop-design-skills` as separate third-party plugins, each pinned to a commit.
+
+## Dependencies run at check time
+
+The plugin depends on `de-slop`, `anti-slop-design-skills`, `quiron`, `kill-ai-slop` and `my-voice`, each pinned in the marketplace file.
+They keep their own licences, and none of their code is copied here.

@@ -10,5 +10,6 @@
   "homepage": "https://github.com/carelvniekerk/agentic-skills",
   "repository": "https://github.com/carelvniekerk/agentic-skills",
   "license": "MIT",
+  "dependencies": ["de-slop", "anti-slop-design-skills", "quiron", "kill-ai-slop", "my-voice"],
   "keywords": ["writing", "review", "copyedit", "proofreading", "consulting", "german", "style"]
 }

@@ -118,6 +118,28 @@
       "tags": ["writing", "ai-slop", "third-party", "agpl"]
     },
     {
+      "name": "kill-ai-slop",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/yetone/kill-ai-slop.git",
+        "path": "skill",
+        "sha": "f6e2ae32b30443ec7bd0da4da971ee18d8f8ffcb"
+      },
+      "category": "writing",
+      "tags": ["writing", "html", "third-party"]
+    },
+    {
+      "name": "my-voice",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/TravinDSO/myvoice-skill.git",
+        "path": "skills/my-voice",
+        "sha": "cad3bd5011d2c0e219e45ab18ec26f21e859f4a5"
+      },
+      "category": "writing",
+      "tags": ["writing", "voice", "third-party"]
+    },
+    {
       "name": "dreaming",
       "source": "./plugins/dreaming",
       "category": "workflow",
