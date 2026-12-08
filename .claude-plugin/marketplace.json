@@ -108,6 +108,7 @@
     },
     {
       "name": "quiron",
+      "strict": false,
       "description": "Third party, AGPL-3.0: Quirón, an AI humaniser skill by illien.",
       "source": {
         "source": "github",
@@ -119,6 +120,7 @@
     },
     {
       "name": "kill-ai-slop",
+      "strict": false,
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/yetone/kill-ai-slop.git",
@@ -130,6 +132,7 @@
     },
     {
       "name": "my-voice",
+      "strict": false,
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/TravinDSO/myvoice-skill.git",
