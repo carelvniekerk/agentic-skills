@@ -20,11 +20,11 @@ For authoring conventions (plugin layout, frontmatter rules, semantic line break
 | `nodejs-quality` | —                                                                                                                         | —                                          | `PreToolUse`, `PostToolUse`, `Stop`        |
 | `chezmoi`        | —                                                                                                                         | —                                          | `PreToolUse`                               |
 | `uv`             | —                                                                                                                         | —                                          | `PreToolUse`, `UserPromptExpansion`        |
-| `orchestration`  | `delegate`, `setup`                                                                                                       | `repo-map`, `call-sites`, `api-docs`       | `SessionStart`, `PreToolUse`, `Stop`       |
+| `orchestration`  | `delegate`, `setup`, `reply-tldr`                                                                                         | `repo-map`, `call-sites`, `api-docs`       | `SessionStart`, `PreToolUse`, `Stop`       |
 | `meta`           | `create-skill`, `create-hook`, `create-agent`, `create-instructions`                                                      | —                                          | —                                          |
 | `implement`      | `ticket`, `architecture-design`, `implement`, `drift-check`                                                                   | `test-reviewer`, `code-reviewer`, `architecture-reviewer`, `drift-reviewer` | `PreToolUse`, `SessionStart` |
-| `dreaming`       | `dream`, `note`                                                                                                           | `dreamer`                                  | `SessionStart`, `UserPromptSubmit`, `PreToolUse` |
-| `desktop-dreamer` | `dream`, `note`                                                                                                  | —                                          | —                                          |
+| `dreaming`       | `dream`, `note`, `retro`                                                                                                  | `dreamer`                                  | `SessionStart`, `UserPromptSubmit`, `PreToolUse` |
+| `desktop-dreamer` | `dream`, `note`, `retro`                                                                                         | —                                          | —                                          |
 | `writing`        | `copyedit`, `review`                                                                                                      | `copyedit-reviewer`, `document-reviewer`   | —                                          |
 | `tidy`           | `tidy`                                                                                                                    | —                                          | —                                          |
 | `atuin`          | `history`                                                                                                                 | `shell-history`                            | `PreToolUse`                               |
@@ -65,7 +65,7 @@ See [Guard hooks](#guard-hooks) below.
 
 - **`uv`** — a hook that refuses `pip install` and `pip uninstall` in a Bash command and names the uv equivalent, and a `UserPromptExpansion` hook that adds the project's launch facts when `/verify`, `/run` or `/run-skill-generator` starts.
 
-- **`orchestration`** — three read-only Haiku subagents for lookups (two of them query a local [Graphicle](https://github.com/Graphicle-AI/graphicle) code graph and check it against the source), a `delegate` skill that tells the main session when to use them, a `setup` skill that writes the main and advisor models, the Flightdeck options and the CLAUDE.md rules into your own files, and hooks: a Sonnet gate on six risky Bash command families and a Sonnet Stop check.
+- **`orchestration`** — three read-only Haiku subagents for lookups (two of them query a local [Graphicle](https://github.com/Graphicle-AI/graphicle) code graph and check it against the source), a `delegate` skill that tells the main session when to use them, a `reply-tldr` skill that writes a short summary of a long reply, a `setup` skill that writes the main and advisor models, the Flightdeck options and the CLAUDE.md rules into your own files, and hooks: a Sonnet gate on six risky Bash command families, a Sonnet Stop check and a command-only TL;DR gate that adds a note when a long reply has no summary.
 See [`plugins/orchestration/README.md`](./plugins/orchestration/README.md).
 
 - **`meta`** — authoring workflows for Claude Code skills, hooks, subagents and instruction files (CLAUDE.md and `.claude/rules/`).
@@ -113,12 +113,16 @@ A lesson that applies to every project can go into `~/.claude/CLAUDE.md`, which 
 `/dreaming:dream apply` shows the diff, snapshots memory in a git repository inside the memory directory, and applies the changes only on your approval, with project files, the global file and deletions approved in separate questions.
 It leaves project file changes uncommitted in the working tree, so `git diff` shows them and your own workflow commits them.
 `/dreaming:dream all` runs each project on its own, and `/dreaming:dream revert` undoes a pass.
+`/dreaming:retro` is a skill you invoke at the end of a session.
+It writes environment findings to `memory/retro/` with a recurrence count and no `MEMORY.md` pointer, and `dream` shows the ones seen in two or more sessions as a setup-changes section, which is advice only.
 It needs `jq`, and the three hooks are tested by `plugins/dreaming/tests/acceptance.sh`.
 
 - **`desktop-dreamer`**: consolidates the memory store of the Claude desktop app, which `dreaming` cannot reach because the store is a set of files behind the `mcp__memory__` tools and not a directory on disk.
 `/desktop-dreamer:dream` reads every memory file, writes them verbatim to `desktop-memory-backup-<timestamp>.txt`, sends you that file and waits until you confirm you have saved it.
 It then proposes merges, removals and new facts from the current conversation, shows the diff, and writes only what you approve, with deletions approved separately.
 `/desktop-dreamer:dream revert <backup-file>` restores the store from a backup.
+`/desktop-dreamer:retro` is a skill you invoke, and it records environment findings from the current chat under `/retro/` with a recurrence count.
+`dream` shows the recurring ones as setup changes, which is advice only.
 It needs the desktop app's memory tools and stops with a message in the CLI.
 `/desktop-dreamer:note` records a correction, a standing preference or a confirmed approach as `/notes/<slug>.md` with a recurrence count and an occurrence list, and raises the count when the same lesson comes back.
 `dream` adds the counts when it merges notes, lists repeated lessons first and suggests instruction changes from them: a line for `/preferences.md` in the store (its own approval question), wording for the app's personal preferences and for `CLAUDE.md` files, both for you to paste because nothing there can write to them.
