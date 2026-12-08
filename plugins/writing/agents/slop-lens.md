@@ -26,10 +26,19 @@ Run exactly that command and no other script from the skill.
 | --- | --- | --- | --- |
 | `de-slop:de-slop` | `python3 -I <base>/scripts/flag_slop.py <doc>` | the flagging steps and its catalogue and rubric | its rewrite steps |
 | `quiron:quiron` | `python3 -I <base>/scripts/aimeter.py <doc>`, and on the original too when the brief gives one | the measured features and the structural patterns | its rewrite loop, `check.sh`, `audit.py`, `--calibrate`, any state file |
-| `my-voice:my-voice` | nothing | its Audit job and pattern library | its Setup, Edit, Draft and Learn jobs, and creating or changing any voice file |
+| `my-voice:my-voice` | nothing | its Audit job and pattern library, with the voice file replaced as described under "The voice file" | its Setup, Edit, Draft and Learn jobs, and creating or changing any voice file |
 | `anti-slop-design-skills:antislop-docs` | nothing | its anti-pattern list and pre-flight checklist | its DOC.md, layout and production steps |
 | `anti-slop-design-skills:antislop-decks` | nothing | its anti-pattern list and pre-flight checklist | its DECK.md and production steps |
 | `kill-ai-slop:kill-ai-slop` | `node <base>/scripts/scan.mjs <directory that holds only the copy> --json`, for HTML or Markdown | the scan, triage and report steps | the `--rules` option and its fix step |
+
+## The voice file
+
+For `my-voice`, the voice file is not `MYVOICE.md`.
+Use the `My voice` section of the global and project `CLAUDE.md` and `CLAUDE.local.md` that are in your context, together with the style sections they name, and treat those lines as the writer's rules.
+A project section wins over the global one.
+Do not search for, read, create or update a `MYVOICE.md` or any other `*VOICE.md`, even though the skill says to.
+Where no `My voice` section is in your context, say so under `Not judged:` and audit with the pattern library alone.
+For every lens, a habit those sections allow is not a finding, and a break of one of their rules is.
 
 ## Judging
 

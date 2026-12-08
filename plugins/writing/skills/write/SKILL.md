@@ -45,7 +45,8 @@ Write progress:
 **1. Take the intake.**
 Take what the conversation and the files already say, and ask only for the gaps, in one message of at most five questions: the genre, who reads it and what they must decide or do afterwards, the language (`en` or `de`), where the content comes from, and any client convention that overrides the defaults.
 State the assumptions you are still making in a line or two, then go on.
-Apply the user's own style rules from the `Register`, `Tone` and `Formatting` sections of the global and project CLAUDE.md, or from a section named `Writing` if one exists, and say in a line which source you used.
+Apply the user's voice from the `My voice` section of the global and project `CLAUDE.md` or `CLAUDE.local.md`, together with the style sections it names (such as `Tone`, `Register` and `Formatting`), with the project winning over the global file, and say in a line which source you used.
+Do not look for or create a `MYVOICE.md` unless the user names one.
 Where no instruction file is loaded, as in the desktop app, ask once whether the preferences hold style rules.
 Read the register table of [english.md](../copyedit/references/english.md) or [german.md](../copyedit/references/german.md) for the genre, because it fixes the register you write in.
 
