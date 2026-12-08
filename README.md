@@ -25,7 +25,7 @@ For authoring conventions (plugin layout, frontmatter rules, semantic line break
 | `implement`      | `ticket`, `architecture-design`, `implement`, `drift-check`                                                                   | `test-reviewer`, `code-reviewer`, `architecture-reviewer`, `drift-reviewer` | `PreToolUse`, `SessionStart` |
 | `dreaming`       | `dream`, `note`, `retro`                                                                                                  | `dreamer`                                  | `SessionStart`, `UserPromptSubmit`, `PreToolUse` |
 | `desktop-dreamer` | `dream`, `note`, `retro`                                                                                         | —                                          | —                                          |
-| `writing`        | `copyedit`, `review`                                                                                                      | `copyedit-reviewer`, `document-reviewer`   | —                                          |
+| `writing`        | `copyedit`, `review`, `write`                                                                                             | `copyedit-reviewer`, `document-reviewer`   | —                                          |
 | `tidy`           | `tidy`                                                                                                                    | —                                          | —                                          |
 | `atuin`          | `history`                                                                                                                 | `shell-history`                            | `PreToolUse`                               |
 | `granola`        | `transcript`                                                                                                              | —                                          | —                                          |
@@ -144,6 +144,12 @@ The skill then ends only when `writing:copyedit-reviewer`, a read-only agent in 
 It briefs `writing:document-reviewer`, a read-only Opus agent at high effort, to review the document for inconsistent figures and terms, unsupported claims, logic gaps, overcommitment and confidentiality risks, drafting residue, unclear reading, sections with no content and formatting.
 The skill checks each finding against the file and writes a numbered checklist to `docs/review-<slug>-YYYY-MM-DD.md`, which the user and the session work through by number.
 The reviewer never declares a document clear, and the skill edits the document only for the numbers the user picks.
+`/writing:write` comes before both.
+It drafts, restructures or cuts a document so that the reviewer finds as little as possible: it states the point, outlines sections that each give the reader a fact or a decision, writes from the sources only and marks gaps as `[OPEN: ...]`.
+It then checks the draft against the eight dimensions that it reads from `document-reviewer.md`, and hands a MULTIPLAI report or deck to `create-report` or `create-slides` for the file format.
+The marketplace also offers three third-party plugins pinned to a commit: `de-slop`, `anti-slop-design-skills` and `quiron` (AGPL-3.0).
+When installed, `copyedit` takes a second opinion from `de-slop` and `review` from `antislop-docs`, both for English documents.
+Nothing depends on them, so install them with `/plugin install <name>@agentic-skills` if you want them.
 The trigger, effect and near-miss cases are in `plugins/writing/evals`.
 
 ---

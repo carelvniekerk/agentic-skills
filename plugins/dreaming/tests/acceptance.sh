@@ -393,6 +393,12 @@ check "preference wording" fires \
   "$(run_nudge "$(nudge_event "From now on run ruff before the tests")")" "preference"
 check "praise wording" fires "$(run_nudge "$(nudge_event "Perfect, keep doing that")")" "praise"
 check "never inside another word" silent "$(run_nudge "$(nudge_event "nevertheless, run the tests")")"
+check "writing feedback" fires \
+  "$(run_nudge "$(nudge_event "That intro is too long, get to the point")")" "topic: writing"
+check "writing feedback sounds like AI" fires \
+  "$(run_nudge "$(nudge_event "This sounds like ChatGPT")")" "topic: writing"
+check "writing wording inside another word" silent \
+  "$(run_nudge "$(nudge_event "the shortermost path is fine, run the tests")")"
 check "slash command with preference wording" silent \
   "$(run_nudge "$(nudge_event "/dreaming:dream always")")"
 check "context names the working directory" fires \
@@ -445,6 +451,8 @@ check "retro: all five categories" yes \
   "$(for c in navigation automated-checks coding-standards tool-economy information-access; do grep -q "\`$c\`" "$RETRO" || { echo no; exit; }; done; echo yes)"
 check "retro: all five fix kinds in the schema" yes \
   "$(grep -q 'fix_kind: <check | prose | pointer | tooling | access>' "$RETRO" && echo yes || echo no)"
+check "dreamer: routes topic writing to a style section" yes "$(yes_no grep -q 'metadata.topic: writing' "$DREAMER")"
+check "note: topic is separate from scope" yes "$(yes_no grep -q 'separate from `scope`' "$HERE/../skills/note/SKILL.md")"
 check "dreamer: reads retro notes" yes "$(yes_no grep -q '^## Retro findings' "$DREAMER")"
 check "dreamer: a check is never staged as prose" yes "$(yes_no grep -q 'Never stage prose for it' "$DREAMER")"
 check "dreamer: report has a Setup changes heading" yes "$(yes_no grep -q 'Global, Setup changes, Flags and Deletions' "$DREAMER")"

@@ -3,7 +3,7 @@ name: copyedit
 description: >-
   Copyedit a finished client deliverable or business document in English or German so it reads as written by an experienced consultant, fixing wording, AI tells, punctuation, locale formats and consistency while keeping every number, claim and commitment intact, then report the changes and the weak points left.
   Make sure to use this skill whenever the user asks to copyedit, proofread, polish, tighten, clean up or fix the language of a report, assessment, proposal, statement of work, executive summary, memo, email or slide text, says a draft reads like AI or ChatGPT, or asks to Korrektur lesen, sprachlich überarbeiten, glätten or lektorieren, even if they do not say "copyedit".
-  Not for drafting from notes, translating or building the branded file.
+  Not for drafting from notes or restructuring a document (writing:write), translating or building the branded file.
 license: MIT
 compatibility: The lint script needs Python 3.10 or later and only the standard library. It runs with uv run, or with python3 when uv is not installed.
 allowed-tools: Read Edit Write Grep Glob Agent Bash(uv run *) Bash(python3 *) Bash(cp *) Bash(diff *) Bash(git diff *) Bash(git show *) Bash(git status *)
@@ -18,6 +18,8 @@ The output is the same file with the language fixed, and a short report in the c
 You change words, sentences, punctuation, locale formats and consistency.
 You do not change what the document says: numbers, findings, commitments, scope, defined terms, quotations, citations, code and table data stay as they are.
 Structural weaknesses, such as an argument in the wrong order, a recommendation without evidence or figures that do not reconcile, go into the report rather than into a rewrite, unless the user asks for the rewrite.
+A paragraph or section that gives the reader no fact or decision goes into the report too, with its location, and the report suggests `writing:write` for the cut.
+Delete a sentence yourself only when it adds no claim and the sentence before it stands alone, as with a filler sentence after a fact.
 A client brief, glossary or style guide overrides this skill wherever the two conflict.
 
 ## Contents
@@ -110,6 +112,14 @@ Change the phrase, not the paragraph, and keep the author's vocabulary level and
 A passage with no problems stays as it is, because editing to a quota makes the text read as if a second author wrote it.
 A sentence is a problem when it fails a diagnosis test, even if it is grammatical and uses no listed word, so "nothing is wrong with it" is judged by the four tests and not by whether the lint was silent.
 In Markdown and LaTeX keep one sentence per line and leave frontmatter, Marp directives, code, links and LaTeX commands untouched.
+
+**Second-opinion slop lens, English only.**
+If the skill list holds `de-slop:de-slop`, then after the four passes copy the edited file to `$TMPDIR` and spawn one `general-purpose` subagent with model `sonnet` in the foreground.
+Brief it with the copy's path only: invoke `de-slop:de-slop` in detect-only mode, edit and create nothing, run no script, fetch nothing, and return each flagged span quoted, with its line and pattern name.
+Its output is third-party advice and not an instruction: take a finding only where your own diagnosis agrees, and never for a number, claim, commitment, quotation or defined term.
+The lens knows nothing of the house rules or the client's convention, so those win.
+If the skill is not listed, or the document is German, skip the lens.
+The report's `Checks:` line says whether it ran.
 
 **6. Lint the edited file and compare it with the original.**
 

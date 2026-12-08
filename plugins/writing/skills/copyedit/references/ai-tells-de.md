@@ -18,6 +18,7 @@ The lint rule that finds each pattern is named in brackets where one exists.
 - 4. Patterns with before and after
 - 5. Plain-word substitutions
 - 6. Worked examples
+- 7. Further sentence-level tells
 
 ## 1. Vocabulary
 
@@ -221,3 +222,58 @@ Nachher: "Example Retail verlagert zwischen Januar und Juni 530 nächtliche Aufg
 **Analyse.**
 Vorher: "Künftig müssen Stakeholder innovative Ansätze nutzen, um in der herausfordernden Landschaft der digitalen Transformation im Datenökosystem zu navigieren."
 Nachher: "Teams, die ihre Rechenkosten senken wollen, müssen aufhören, jede Tabelle jede Nacht neu aufzubauen. Die meisten haben noch nicht damit begonnen."
+
+## 7. Further sentence-level tells
+
+German transfers of the patterns in section 9 of ai-tells.md.
+They have not been checked by a German-language editor, and no lint rule finds them yet.
+
+| Pattern | German triggers and examples | Fix |
+| --- | --- | --- |
+| Tee-up before the point | "Und jetzt kommt der Clou: Der Nachtlauf liest jede Datei doppelt." -> "Der Nachtlauf liest jede Datei doppelt." | Delete the tee-up and state the point. |
+| Performed candour and reveal frames | "Seien wir ehrlich, die Schätzung ist grob." -> "Die Schätzung ist grob, sie stützt sich auf eine Woche Abrechnungsdaten." | Cut the frame and state the claim. |
+| Emphasis crutch before a claim | "Diese Unterscheidung ist wichtig." -> state the cost of confusing the two, "Wer beides verwechselt, zahlt die Lizenz doppelt." | Delete it and put the consequence in the sentence. |
+| Reaction coaching after a fact | "Lassen Sie das sacken." / "Punkt." after a figure | Delete. Add a consequence only if it is new information. |
+| Secret-insight framing | "Was Ihnen niemand sagt: Die Abfrage ist der Engpass." | State the claim and its evidence. |
+| Rhetorical question or imagine-opener | "Das Ergebnis? Drei Wochen Verzug." / "Stellen Sie sich vor, ..." -> "Das Projekt verzögerte sich um drei Wochen." | Write the declarative sentence. Keep a question only when the reader must answer it. |
+| Sweeping field opener | "Seit zehn Jahren verändert die Datenanalyse den Handel." / "Im Zeitalter von" | Open with the specific finding or the client situation. |
+| Manufactured stakes | "Heute mehr denn je" / "Die Einsätze waren nie höher" | Give the actual deadline, cost or exposure. |
+| Meta-commentary and walk-through phrases | "Lassen Sie mich Sie durch die Ergebnisse führen" / "Wie wir sehen werden" / "Schauen wir uns das genauer an" | Delete and start with the content. |
+| Announced count or listicle stem | "Es gibt mehrere wichtige Faktoren" / "Hier sind fünf Gründe" | State the first item. Keep a count only when the number is a fact the reader needs. |
+| Call-to-action filler | "Schnallen Sie sich an" / "Bleiben Sie dran" / "Lesen Sie weiter" | Delete. |
+| Wrap-up phrases | "Alles in allem", "Fazit:", "Letztendlich" | Delete. End on the last concrete point, decision or next action. Keep "In summary" only where a template requires a summary. |
+| "At its core" as a depth marker | "Im Kern geht es um Vertrauen." | Delete, or say what the thing is. |
+| Empty adverbs | "schlichtweg", "zweifellos", "grundsätzlich", beside eigentlich, wirklich, absolut, definitiv | Delete unless the word carries real contrast or uncertainty. |
+| Vague quantifiers | "zahlreiche", "unzählige", "eine Fülle von", "diverse" | Give the number or name the items. |
+| Hype and sales-copy phrases | "Verabschieden Sie sich von", "alles, was Sie brauchen", "schlüsselfertig" | State the measured property. "Turnkey" stays where a contract uses it as a defined term. |
+| Copula inflation beyond "serves as" | "fungiert als", "stellt ... dar" | Use "is" or "has". |
+| Importance and legacy phrases | "spielt eine entscheidende Rolle", "ebnet den Weg für", "setzt neue Maßstäbe" | State the effect and its size. |
+| Importance frame around a truism | "ist ein integraler Bestandteil von" | Say what X does for Y. Keep it where the dependency is the finding. |
+| Vague attribution | "Experten sind sich einig", "Studien belegen", "gilt allgemein als" | Name the source and what it found, or remove the claim. |
+| Trade-off-free promise | "ohne Kompromisse bei Qualität", "ohne Abstriche bei der Sicherheit" | State the actual trade-off. A stated requirement such as "without data loss" stays. |
+| Business-jargon idioms | "nochmal darauf zurückkommen", "auf einer Linie sein", "Low-hanging Fruits" | Name the action: return to, invest more in, change the figure, easy first step, agree. |
+| Dismissive coinage "X theatre" | "Compliance-Theater", "Agilitäts-Theater" | Say what the practice does or fails to do. Keep "security theatre" when citing the established term. |
+| Fake first-person experience | "Nach meiner Erfahrung", "Das sehen wir in jedem Projekt" | Delete. Keep "in our experience" only with the number of engagements behind it. |
+| Chat-assistant voice in a document | "Gerne helfe ich Ihnen", "Ich hoffe, das hilft", "Möchten Sie, dass ich" | Delete. Put questions and missing facts after the draft, not in it. |
+| Letter formulas | "Ich hoffe, es geht Ihnen gut", "Bei Rückfragen stehen wir Ihnen jederzeit gerne zur Verfügung", "Zögern Sie nicht, uns zu kontaktieren" | Open with the ask or the news and keep at most one closing line. One standard courtesy line in a client email stays. |
+| Engagement-bait closers | "Was meinen Sie?" | Delete, or ask the specific decision question. |
+| Knowledge-cutoff and evidence-limit disclaimers pasted from a chat | "Nach meinem Kenntnisstand", "Details sind nur eingeschränkt verfügbar", "in den verfügbaren Quellen" | State what was and was not available to us and as of which date. A real evidence-gap statement stays. |
+| Chat-interface leftovers | same markers, plus "[Ihr Name]" | Remove it or fill it. Report any placeholder as a finding. |
+| Brochure register | "eingebettet in", "atemberaubend", "verborgenes Juwel", "reiches kulturelles Erbe" | State the fact. |
+| Scripted empathy | "Das war sicher ein hartes Quartal", "Ihr Ärger ist völlig verständlich" | Delete the formula. |
+| Restating the other person | "Sie haben erwähnt, dass...", "wie Sie sagten", while "wie besprochen" stays | Answer instead. Keep "as agreed on 2026-03-02" where it identifies a decision. |
+| Corrective reveal and contrarian setup | "Man hat Ihnen gesagt, X. Die Wahrheit ist: Y." | State the finding and the evidence. Cite the view only if someone holds it. |
+| Negative listing | "Es lag nicht an den Daten. Es lag nicht am Modell. Es lag am Join-Schlüssel." | State the cause with its evidence. |
+| Transformation chain | "Aus Daten wird Wissen. Aus Wissen wird Handeln." | State what changes, for whom, from what to what. |
+| Less-like, more-like reframe and "do not call it X, call it Y" | "Das Portal ist weniger Katalog als Gesprächspartner." | Describe what it does. |
+| Forced cohesion | "Governance und Tempo gibt es nur gemeinsam." | State the dependency: A needs B because C. |
+| Fake balance | "Jede Plattform hat ihre Stärken.", "Die richtige Wahl ist von Team zu Team verschieden." | Name the criteria that decide, and say which option wins under each. |
+| Anaphoric full-sentence runs | "Wir analysieren. Wir entwerfen. Wir liefern." | Join into one sentence with the objects and dates, or list the deliverables. |
+| Paired near-synonym nouns | "Herausforderungen und Chancen", "Klarheit und Transparenz" | Keep the one precise word. |
+| Not-only-but-also padding | "nicht nur ..., sondern auch" | Flag only when the two halves are one idea. Otherwise keep. |
+| Unquoted coined label | "das Verantwortungsvakuum", "die Pilotfalle" | Use the plain description. A term defined in the document stays. |
+| False range | "von der Werkbank bis zum Vorstand", "von der ersten Idee bis zum Alltag" | Name what lies between the poles, or cut the range. A range with named stages stays. |
+| Upgraded plain words | "initiieren", "erlangen", "demonstrieren" for starten, bekommen, zeigen | Use the plain word. |
+| Synonym cycling | same, "der Bericht", "das Lieferobjekt", "das Dokument" | Repeat the plain noun. |
+| Self-summary or moral line | "Das zeigt, dass...", "Mit anderen Worten", "Wie Sie sehen" | Delete the last sentence if nothing is lost. |
+| Reflex hedges that dodge commitment | "natürlich", "wohl", "durchaus" | Delete, or name the limit. |

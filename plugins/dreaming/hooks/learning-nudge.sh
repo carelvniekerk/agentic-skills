@@ -91,11 +91,24 @@ if [[ -n "$prompt" && "$prompt" != /* ]]; then
 fi
 shopt -u nocasematch
 
+# Feedback on the style, length or structure of text Claude wrote. It is a
+# separate set from the wording above because "too long" or "sounds like AI"
+# carries no preference keyword, yet it is the commonest writing lesson.
+# Matched loosely, because the hook only reports the wording and the main model
+# decides whether a rule follows.
+writing=0
+shopt -s nocasematch
+if [[ -n "$prompt" && "$prompt" != /* ]]; then
+  re_w='(^|[^[:alpha:]])(too (long|short|wordy|formal|casual|stiff|salesy|vague|generic)|wordy|padded|fluff|waffle|more concise|more direct|less formal|get to the point|cut (this|that|the intro)|tighten|shorter|sounds like (ai|chatgpt|a robot|marketing)|reads like (ai|chatgpt|a robot|marketing)|useless (paragraph|sentence)|nobody (says|writes)|i wouldn.t (say|write))([^[:alpha:]]|$)'
+  [[ "$prompt" =~ $re_w ]] && writing=1
+fi
+shopt -u nocasematch
+
 nrej=$(jq -r '.rejected | length' <<<"$events" 2>/dev/null) || nrej=0
 nint=$(jq -r '.interrupts' <<<"$events" 2>/dev/null) || nint=0
-((nrej == 0 && nint == 0 && wording == 0)) && exit 0
+((nrej == 0 && nint == 0 && wording == 0 && writing == 0)) && exit 0
 
-context=$(jq -r --argjson w "$wording" --arg cwd "$cwd" '
+context=$(jq -r --argjson w "$wording" --argjson wr "$writing" --arg cwd "$cwd" '
   def plural($n; $one; $many): if $n == 1 then $one else $many end;
   (.rejected | length) as $r
   | [
@@ -107,6 +120,7 @@ context=$(jq -r --argjson w "$wording" --arg cwd "$cwd" '
         "Before this prompt, the user interrupted \(.interrupts) \(plural(.interrupts; "request"; "requests"))."
        else empty end),
       (if $w == 1 then "The prompt contains wording that often states a preference, a correction or praise." else empty end),
+      (if $wr == 1 then "The prompt may give feedback on the style, length or structure of text you wrote. If it states a rule that would apply to later documents, record it with dreaming:note and topic: writing, as a rule in your own words and without quoting the document." else empty end),
       (if $cwd != "" then "Working directory: \($cwd)." else empty end),
       "The dreaming:note skill records a correction, a standing preference or a confirmed approach as a memory and counts repeats of the same lesson. A one-off instruction for the current task is not a lesson."
     ]

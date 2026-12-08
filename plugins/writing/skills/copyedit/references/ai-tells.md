@@ -19,6 +19,7 @@ A word in the lists below is a candidate, never a verdict: "robust" in statistic
 - 6. Worked examples
 - 7. Extra questions for the sentence diagnosis
 - 8. Sources
+- 9. Further sentence-level tells
 
 ## 1. Vocabulary, with the reason each word is a tell
 
@@ -312,3 +313,63 @@ We did not read the three blog posts, so the list shows where the principles com
   - Caleb Gross, [You can just say it](https://noperator.dev/posts/you-can-just-say-it/)
   - Armin Ronacher, [Building Pi With Pi](https://lucumr.pocoo.org/2026/5/24/pi-oss/)
 - ASD-STE100 Simplified Technical English, for the procedure rules in english.md. [asd-ste100.org](https://www.asd-ste100.org/), resolves.
+
+## 9. Further sentence-level tells
+
+More wording and sentence patterns for passes 2 and 3, mined from the external catalogues credited in THIRD_PARTY.md at the plugin root.
+No lint rule finds these yet.
+The quoted strings are triggers to look for, and each is a candidate and never a verdict.
+Tells that need a paragraph or the whole document are in [document-tells.md](../../write/references/document-tells.md).
+
+| Pattern and triggers | Why it reads as a tell | Fix |
+| --- | --- | --- |
+| Tee-up before the point: "now the surprising bit", "then the penny dropped", "allow me to explain what I am getting at" | Advertises the next sentence and narrates a reaction instead of carrying content. | Delete the tee-up and state the point. |
+| Performed candour and reveal frames: "let us be honest", "truth be told", "let me be clear", "it turns out that", "the real problem is", "I want to be upfront" | Claims honesty or a reveal and implies the surrounding text is less true. | Cut the frame and state the claim. |
+| Emphasis crutch before a claim: "make no mistake", "this matters because", "the key point is", "this distinction matters", "the second point is bigger than it looks" | Tells the reader the claim is important instead of showing the consequence. | Delete it and put the consequence in the sentence. |
+| Reaction coaching after a fact: "let that sink in", "read that again", "full stop", "no small feat", "you rarely see that" | Orders the reader how to feel about a figure that should carry itself. | Delete. Add a consequence only if it is new information. |
+| Secret-insight framing: "what nobody tells you", "the part most teams miss", "what most people get wrong" | Promises hidden knowledge and then states something ordinary. | State the claim and its evidence. |
+| Staged reveal with "the part": "the tricky part is that", "the clever bit is", "the part to watch" | A drumroll before a plain point. Low weight, because ordinary prose also says "the difficulty is". | Say the point without the staging. Keep it where it genuinely contrasts two parts. |
+| Rhetorical question or imagine-opener: "Ever wondered why...", "What if I told you...", "The catch? Three weeks of delay.", "Picture this..." | One statement split into a question and its own answer to create momentum. | Write the declarative sentence. Keep a question only when the reader must answer it. |
+| Sweeping field opener: "Over the last decade, analytics has reshaped retail", "in the age of", "in the world of", "since the rise of the cloud" | Restates the topic as stock history before any claim. | Open with the specific finding or the client situation. |
+| Manufactured stakes: "now more than ever", "more important than ever", "the stakes have never been higher" | Borrowed urgency that the content has not earned. | Give the actual deadline, cost or exposure. |
+| Meta-commentary and walk-through phrases: "let me walk you through", "as we will see", "plot twist", "spoiler alert", "let us break it down", "I want to explore" | Narrates the writing instead of doing it. | Delete and start with the content. |
+| Announced count or listicle stem: "there are several key factors to consider", "here are five reasons", "here are a few things" | Announces a structure instead of making the first point. | State the first item. Keep a count only when the number is a fact the reader needs. |
+| Call-to-action filler: "buckle up", "stay tuned", "read on", "let us get started" | Marketing-post energy in a document that has already started. | Delete. |
+| Wrap-up phrases: "in conclusion", "to sum up", "in summary", "all in all", "overall", "ultimately", "the key takeaway is" | Marks a recap that adds nothing the body did not say. | Delete. End on the last concrete point, decision or next action. Keep "In summary" only where a template requires a summary. |
+| "At its core" as a depth marker | Claims to reach the essence and then states a generic point. | Delete, or say what the thing is. |
+| Empty adverbs: just, literally, honestly, simply, actually, truly, importantly, crucially, inherently, inevitably, silently, undoubtedly, certainly, definitely | Flavour words that add no meaning and often substitute for evidence. | Delete unless the word carries real contrast or uncertainty. |
+| Vague quantifiers: "numerous", "countless", "myriad", "a host of", "a plethora of", "a diverse array of", "various" | A count word standing where a number or a named list belongs. | Give the number or name the items. |
+| Hype and sales-copy phrases: supercharge, turnkey, frictionless, next-generation, bleeding-edge, blazing-fast, effortless, next-level, "this changes everything", "say goodbye to", "meet your new", "unlock the power of", "everything you need", "in seconds, not minutes" | Sales-page register in a consulting document. The words claim a result and state none. | State the measured property. "Turnkey" stays where a contract uses it as a defined term. |
+| Formal verbs and nouns models favour: embark, bolster, garner, paramount, beacon, interplay, ever-evolving, renowned | Elevated register with no plainer meaning. | Use start, strengthen, win, essential, example, relationship, changing, well known, or cut. |
+| Current model tics: "load-bearing", "the honest answer", "worth stating plainly", "key insight", "deliberate" as praise | Phrases frequent in recent model output that signal a stance without stating it. | State the claim plainly. Keep "load-bearing" for structures that carry load. |
+| Copula inflation beyond "serves as": "stands as", "acts as", "represents", "functions as", "features" and "offers" for "has" | A longer verb in place of "is" or "has" with the same meaning. | Use "is" or "has". |
+| Importance and legacy phrases: "plays a vital role", "sets the stage for", "paves the way for", "solidifies its position", "leaves a lasting mark", "reflects broader trends", "provides valuable insights into", "an enduring legacy", "a modest pilot with an outsized influence" | Labels a fact important instead of showing the effect. | State the effect and its size. |
+| Importance frame around a truism: "X is an important, essential, integral or critical part of Y" | Wraps an obvious statement in an importance claim. | Say what X does for Y. Keep it where the dependency is the finding. |
+| Vague attribution: "experts agree", "studies show", "industry reports suggest", "many argue", "widely regarded as" | Borrows authority from nobody in particular. | Name the source and what it found, or remove the claim. |
+| Trade-off-free promise: "without sacrificing quality, performance or security" | Claims a gain with no cost, which is rarely true. | State the actual trade-off. A stated requirement such as "without data loss" stays. |
+| Business-jargon idioms: "circle back", "double down", "move the needle", "low-hanging fruit", "boil the ocean", "take a step back", "on the same page", "lean into" | Office idiom standing where a verb would do. | Name the action: return to, invest more in, change the figure, easy first step, agree. |
+| Dismissive coinage "X theatre": "growth theatre", "compliance theatre", "process theatre" | A slogan that dismisses a practice without saying what it fails to do. | Say what the practice does or fails to do. Keep "security theatre" when citing the established term. |
+| Fake first-person experience: "in my experience", "we see this on every project" | Inserts author presence the text did not have. | Delete. Keep "in our experience" only with the number of engagements behind it. |
+| Chat-assistant voice in a document: "great question", "I would be happy to help", "as an AI", "I hope this helps", "would you like me to", "certainly, here is", a thank-you before every reply | The text reads as a chat turn, not a document. | Delete. Put questions and missing facts after the draft, not in it. |
+| Letter formulas: "I hope this message finds you well", "I wanted to reach out regarding", "I am writing to", "please do not hesitate to reach out", stacked closing lines, personal assurances such as "I am committed to" or "going forward, I will ensure" | Lines that could open or close any message. | Open with the ask or the news and keep at most one closing line. One standard courtesy line in a client email stays. |
+| Engagement-bait closers: "Thoughts?", "Agree?", "What do you think?" | Asks for a reaction the document does not need. | Delete, or ask the specific decision question. |
+| Knowledge-cutoff and evidence-limit disclaimers pasted from a chat: "as of my last update", "details are limited", "not widely documented", "in the available sources", "based on the text you provided" | A chat-model hedge pasted into a deliverable. | State what was and was not available to us and as of which date. A real evidence-gap statement stays. |
+| Chat-interface leftovers: tracking parameters such as "utm_source=chatgpt.com", citation markers (oaicite, contentReference, turn0search0), unfilled "[Your Name]", "2026-XX-XX", "(add link here)", a reasoning leak such as "Let me think" | Residue of the generating interface. | Remove it or fill it. Report any placeholder as a finding. |
+| Brochure register: "nestled in", "breathtaking", "must-see", "hidden gem", "renowned", "rich cultural heritage" | Travel copy standing in for facts. Low relevance, but it appears in client profiles and case studies. | State the fact. |
+| Scripted empathy: "that must have been a really tough quarter", "your frustration makes complete sense" | A sympathy formula, then advice. Low relevance in client work. | Delete the formula. |
+| Restating the other person: "you mentioned that...", "as you said..." at the start of a reply | Echo before the answer. Email only, and fine when it cites a named source. | Answer instead. Keep "as agreed on 2026-03-02" where it identifies a decision. |
+| Corrective reveal and contrarian setup: "vendors say the lakehouse is cheaper, and the invoice says otherwise", or the same move in plain words as a hot take that the source never argued | Poses as a correction and invents the position being corrected. | State the finding and the evidence. Cite the view only if someone holds it. |
+| Negative listing: "It was not the data. It was not the model. It was the join key." and "No portal. No dashboard. A habit." | Staccato negation that builds suspense before a plain cause. | State the cause with its evidence. |
+| Transformation chain: "Data turns into insight. Insight turns into action." | False momentum from chained slogans. | State what changes, for whom, from what to what. |
+| Less-like, more-like reframe and "do not call it X, call it Y": "The portal is less a catalogue and more a conversation" | A stock contrast standing in for a description. | Describe what it does. |
+| Forced cohesion: "governance and speed only ever travel together" | Manufactured profundity that binds two ideas. Low weight. | State the dependency: A needs B because C. |
+| Fake balance: "each platform has its strengths", "the right choice varies from team to team" | A hedge that avoids a recommendation. | Name the criteria that decide, and say which option wins under each. |
+| Anaphoric full-sentence runs: "We assess. We design. We deliver." and "X. And Y. And Z." | A repeated sentence mould used as a drum beat. Common in scope and approach sections. | Join into one sentence with the objects and dates, or list the deliverables. |
+| Paired near-synonym nouns: "challenges and opportunities", "focus, direction and orientation" | Two or three words for one idea. | Keep the one precise word. |
+| Not-only-but-also padding: "not only quicker but also more rapid to run" | Inflates one idea into two. The source itself says the plain form is ordinary writing. | Flag only when the two halves are one idea. Otherwise keep. |
+| Unquoted coined label: "the ownership vacuum", "the reporting tax", "the pilot trap" | A coinage that looks like an established term. | Use the plain description. A term defined in the document stays. |
+| False range: "from the shop floor to the boardroom", "from first idea to daily routine" | Real poles with an empty middle. | Name what lies between the poles, or cut the range. A range with named stages stays. |
+| Upgraded plain words: assistance, demonstrate, obtain, commence, endeavour | Longer words for help, show, get, start, try. | Use the plain word. |
+| Synonym cycling: one thing named "the report", then "the deliverable", then "the artefact" | Elegant variation makes the reader wonder whether three things exist. | Repeat the plain noun. |
+| Self-summary or moral line: "This shows that...", "clearly, the team had run out of patience", redundant "in other words", "as you can see" | Explains the point the paragraph already made. | Delete the last sentence if nothing is lost. |
+| Reflex hedges that dodge commitment: "of course", "arguably" | Qualifies without saying what limits the claim. | Delete, or name the limit. |

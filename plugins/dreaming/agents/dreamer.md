@@ -93,6 +93,10 @@ Route a promotion by `metadata.scope`:
 | `global` | The global instructions file |
 
 A memory without `scope` is routed by its content, and the entry says `[Likely]` or `[Guessing]`.
+
+A memory with `metadata.topic: writing` is a lesson about how documents should be written.
+Promote it on the counts above into the section that holds style rules: in the global file the heading that fits among Register, Tone and Formatting, or `Writing` where the file has one, and in a project `CLAUDE.md` a heading called `Writing`, created only when nothing fits.
+The `writing:*` skills read those sections, so word the rule so that it stands alone, in the user's register, and copy no text, name or figure from a client document.
 A directory outside the project root cannot be a project rule, so flag it instead.
 
 ## Retro findings
