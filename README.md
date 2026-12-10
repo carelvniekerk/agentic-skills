@@ -29,8 +29,16 @@ For authoring conventions (plugin layout, frontmatter rules, semantic line break
 | `tidy`           | `tidy`                                                                                                                    | —                                          | —                                          |
 | `atuin`          | `history`                                                                                                                 | `shell-history`                            | `PreToolUse`                               |
 | `granola`        | `transcript`                                                                                                              | —                                          | —                                          |
+| `code-projects`  | `init`, `exclude`, `backup`, `cleanup`, `consolidate`, `import-chat`, `retro`, `chat`                                    | —                                          | mod: `/local-dash`, `/global-dash`         |
 
 ### What each one does
+
+- **`code-projects`**: backs up `~/.claude/projects` to a private git repository, in place, with one branch per Mac, and shows what each project cost.
+Start with `/code-projects:init <remote url>`, then `/code-projects:exclude` to choose what stays off the remote, then `/code-projects:backup`, which pushes only after a yes.
+Transcripts hold everything said in a session, so a push of client projects is a DSGVO and contract question.
+`cleanup`, `consolidate` and `import-chat` tidy the directories and bring a single session over from the other Mac, and `retro` runs `dreaming:retro` over changed sessions up to a cap you set.
+`/local-dash` and `/global-dash` open a pane with tokens and estimated cost, and `/code-projects:chat` answers questions about the same figures.
+It needs `uv` and `git`, depends on `dreaming`, and is tested by `plugins/code-projects/tests/acceptance.sh`.
 
 - **`git`** — conversation-aware commits that review every diff and split unrelated changes into separate logical commits, plus an end-to-end pull request flow with tests, lint, type-check, explicit review gates, and merge.
 Never bypasses hooks, never force-pushes.
@@ -110,10 +118,10 @@ It drops memories that a project file already states, merges rules that two proj
 It weighs each lesson by its recurrence, puts a lesson repeated within one session first, routes a directory-scoped lesson to a `.claude/rules/` file with `paths:`, and flags a rule that is already written down but still ignored as a candidate for a hook.
 It never promotes a `user` memory into a project file and leaves `CLAUDE.local.md` alone.
 A lesson that applies to every project can go into `~/.claude/CLAUDE.md`, which always gets its own question, and when chezmoi manages that file the change goes to the chezmoi source and only that target is applied.
-`/dreaming:dream apply` shows the diff, snapshots memory in a git repository inside the memory directory, and applies the changes only on your approval, with project files, the global file and deletions approved in separate questions.
+`/dreaming:dream apply` shows the diff, snapshots memory in whichever git repository holds it (creating one inside the memory directory when there is none), and applies the changes only on your approval, with project files, the global file and deletions approved in separate questions.
 It leaves project file changes uncommitted in the working tree, so `git diff` shows them and your own workflow commits them.
 `/dreaming:dream all` runs each project on its own, and `/dreaming:dream revert` undoes a pass.
-`/dreaming:retro` is a skill you invoke at the end of a session.
+`/dreaming:retro` runs when you invoke it at the end of a session, or when `code-projects:retro` asks for it.
 It writes environment findings to `memory/retro/` with a recurrence count and no `MEMORY.md` pointer, and `dream` shows the ones seen in two or more sessions as a setup-changes section, which is advice only.
 It needs `jq`, and the three hooks are tested by `plugins/dreaming/tests/acceptance.sh`.
 

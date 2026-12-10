@@ -64,6 +64,7 @@ agentic-skills/
     ├── dreaming/
     │   ├── .claude-plugin/plugin.json
     │   ├── skills/           dream, note, retro
+    │   ├── scripts/          memory_git.py (every git operation of dream)
     │   ├── agents/           dreamer.md
     │   ├── hooks/            hooks.json + dream-gate.sh, staging-guard.sh, learning-nudge.sh, memory-settings.sh (sourced)
     │   ├── tests/            acceptance.sh
@@ -88,11 +89,19 @@ agentic-skills/
     │   ├── agents/           shell-history.md
     │   ├── hooks/            hooks.json + atuin-guard.sh
     │   └── tests/            acceptance.sh
-    └── granola/
+    ├── granola/
         ├── .claude-plugin/plugin.json
         ├── .mcp.json         the hosted Granola mcp server (http, OAuth, no header)
         ├── skills/           transcript
-        └── evals/            trigger and near-miss cases for transcript
+    │   └── evals/            trigger and near-miss cases for transcript
+    └── code-projects/
+        ├── .claude-plugin/plugin.json
+        ├── hooks/            hooks.json + register.tsx (the mod)
+        ├── lib/              report.ts, shared by the mod
+        ├── scripts/          usage, pricing, projects, report, vault, secret_scan, importer, organise, retro_state + prices.json
+        ├── skills/           init, exclude, backup, cleanup, consolidate, import-chat, retro, chat
+        ├── tests/            acceptance.sh, acceptance/, test_attribution.py, test_safety.py
+        └── evals/            trigger and near-miss cases for chat
 ```
 
 Every plugin directory is self-contained.
@@ -103,7 +112,7 @@ The authoring meta-skills live in the `meta` plugin like everything else, so the
 
 ---
 
-## The Nineteen Plugins
+## The Twenty Plugins
 
 | Plugin           | Contains                                                                                                                   | Invoked as                     |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
@@ -120,12 +129,13 @@ The authoring meta-skills live in the `meta` plugin like everything else, so the
 | `orchestration`  | delegate, setup, reply-tldr + 3 Haiku agents (repo-map and call-sites on a code graph, api-docs) + hooks: Bash gate, Stop check, TL;DR gate, session context | `/orchestration:setup`         |
 | `meta`           | create-skill, create-hook, create-agent, create-instructions                                                               | `/meta:create-skill`           |
 | `implement`      | ticket, architecture-design, implement, drift-check + 4 read-only reviewer agents (tests, code, architecture, drift) + hooks: test lock, SessionStart drift gate; depends on `orchestration`, `python-quality` and `nodejs-quality` | `/implement:ticket`, `/implement:architecture-design` |
-| `dreaming`       | dream, note, retro + 1 agent (dreamer, writes only to a staging directory) + hooks: SessionStart gate that starts the agent in the current session, UserPromptSubmit nudge after a rejection, an interrupt or preference wording, PreToolUse staging guard. note records a lesson with a recurrence count; dream weighs the counts and works on native auto memory, the project's CLAUDE.md and `.claude/rules/`, and the global `~/.claude/CLAUDE.md`, which it changes only on approval, the global file always in its own question. retro (user-invoked) reads a finished session and writes environment findings to `memory/retro/` with a recurrence count and no `MEMORY.md` pointer; dream shows the ones seen in two or more sessions as a setup-changes section, advice only | `/dreaming:dream`, `/dreaming:note`, `/dreaming:retro` |
+| `dreaming`       | dream, note, retro + 1 agent (dreamer, writes only to a staging directory) + hooks: SessionStart gate that starts the agent in the current session, UserPromptSubmit nudge after a rejection, an interrupt or preference wording, PreToolUse staging guard. note records a lesson with a recurrence count; dream weighs the counts and works on native auto memory, the project's CLAUDE.md and `.claude/rules/`, and the global `~/.claude/CLAUDE.md`, which it changes only on approval, the global file always in its own question. retro (run when the user or `code-projects:retro` asks) reads a finished session and writes environment findings to `memory/retro/` with a recurrence count and no `MEMORY.md` pointer; dream shows the ones seen in two or more sessions as a setup-changes section, advice only | `/dreaming:dream`, `/dreaming:note`, `/dreaming:retro` |
 | `desktop-dreamer` | dream, note, retro: dream backs up the desktop app's memory store to a text file, then consolidates it and restores it on request. note: records a lesson from the user's feedback under `/notes/` with a recurrence count that dream weighs. Skill only, no agents or hooks, and whether the desktop app runs plugin hooks is unverified, so note fires from its description and a standing instruction in the user's preferences. retro (user-invoked) records environment findings from the current chat under `/retro/`, and dream shows recurring ones as setup changes, advice only. dream also suggests changes to the user's instructions from recurring notes: it writes `/preferences.md` only on its own approval and gives wording for the app's personal preferences and CLAUDE.md files without writing them. Needs the `mcp__memory__` tools, so it does not work in the CLI | `/desktop-dreamer:dream`, `/desktop-dreamer:note`, `/desktop-dreamer:retro` |
 | `writing` | copyedit: a deterministic prose lint with a compare mode, English and German references, English and German catalogues of AI tells, and a four-pass copyedit of finished client deliverables that ends only when the read-only `copyedit-reviewer` agent returns CLEAR. review: a pre-send review that runs before the copyedit, briefs the read-only Opus `document-reviewer` agent on a client document, checks each finding against the file and writes a numbered checklist to `docs/review-<slug>-YYYY-MM-DD.md` to work through by number. It never declares a document clear. write: drafts, restructures or cuts a document so that it passes the `document-reviewer` rubric on the first round. It states the point, outlines sections that each give the reader a fact or a decision, drafts from the sources only with `[OPEN: ...]` for gaps and checks the draft against the reviewer's eight dimensions, which it reads from the agent file. It reads the user's style sections in the global and project CLAUDE.md. No hooks | `/writing:copyedit`, `/writing:review`, `/writing:write` |
 | `tidy` | tidy: audits a desktop setup in five parts (interface, memory and context, skills, connectors, scheduled tasks) and builds one dark checklist page. Memory, CLAUDE.md and rules changes come from a propose-only `dreaming:dream` run. Applies only ticked rows after a yes in chat. Skill only; has no plugin dependencies, needs the `uv` binary on `PATH`, and uses `dreaming:dream` or `desktop-dreamer:dream` when either is installed; needs the desktop app's session tools | `/tidy:tidy` |
 | `atuin` | history, plus 1 Haiku agent (shell-history) and hooks: a PreToolUse guard that carries the permission policy for the Atuin tools, because a plugin cannot ship permission rules. Registers the local `atuin mcp` server in `.mcp.json`, which also connects it in the main session, because a plugin agent ignores `mcpServers`. Needs Atuin 18.25.1 or newer and `jq`, and it changes no Atuin setting. `history` runs the agent as a forked skill | `/atuin:history` |
 | `granola` | transcript: finds one meeting in Granola, shows a numbered list, waits for the user's pick and returns its transcript, AI summary, private notes and attendees to the calling task, with `Me` and `Them` relabelled by fixed rules. Returns only and files nothing. Its description is worded to fire on any task built on a meeting, such as minutes, a follow-up or a knowledge-base note. Registers the hosted Granola MCP server in `.mcp.json`, which needs an OAuth login through `/mcp`, and the transcript tool needs a paid Granola plan. Transcripts carry third-party speech to a hosted service, so DSGVO applies. Skill only, no agents or hooks | `/granola:transcript` |
+| `code-projects` | init, exclude, backup, cleanup, consolidate, import-chat, retro, chat + a mod (`/local-dash`, `/global-dash`) + Python scripts; depends on `dreaming`. Backs up `~/.claude/projects` in place to a private remote with one branch per Mac and no `main`. The projects `.gitignore` is the exclusion list, a push needs a review and a yes, and excluding an already pushed directory rebuilds this Mac's branch without it (`git commit-tree`, no extra tool) and force-pushes. The projects directory is live session data, so nothing checks out, pulls, merges or cleans there. Cost is estimated from `scripts/prices.json`, dated, which needs a manual update when prices change. Needs `uv` and `git` | `/code-projects:backup`, `/local-dash` |
 
 Plugin skills are **always** namespaced by the plugin name.
 The plugin's `name` field is therefore the slash prefix your future self types every day — keep it short.

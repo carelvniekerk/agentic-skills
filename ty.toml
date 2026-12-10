@@ -1,0 +1,18 @@
+# The scripts need Python 3.14 and import their siblings by name.
+[environment]
+python-version = "3.14"
+extra-paths = [
+  "plugins/code-projects/scripts",
+  "plugins/code-projects/tests/acceptance",
+]
+
+# Two annotation slips in tests that the implement loop froze.
+[[overrides]]
+include = [
+  "plugins/code-projects/tests/acceptance/test_backup.py",
+  "plugins/code-projects/tests/acceptance/test_skills.py",
+]
+
+[overrides.rules]
+invalid-argument-type = "ignore"
+missing-union-attribute = "ignore"

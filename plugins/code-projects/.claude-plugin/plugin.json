@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "code-projects",
+  "description": "Backs up ~/.claude/projects to a private git repository with one branch per Mac, tidies and consolidates project directories, runs dreaming:retro over changed sessions and shows token use and cost in a mod (/local-dash, /global-dash) and in chat. Requires uv and git.",
+  "author": {
+    "name": "Carel van Niekerk",
+    "email": "code@carelvniekerk.com",
+    "url": "https://github.com/carelvniekerk"
+  },
+  "homepage": "https://github.com/carelvniekerk/agentic-skills",
+  "repository": "https://github.com/carelvniekerk/agentic-skills",
+  "license": "MIT",
+  "keywords": ["claude-projects", "backup", "git", "tokens", "cost", "dashboard", "mod"],
+  "dependencies": ["dreaming"]
+}

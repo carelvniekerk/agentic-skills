@@ -9,6 +9,12 @@
   },
   "plugins": [
     {
+      "name": "code-projects",
+      "source": "./plugins/code-projects",
+      "category": "workflow",
+      "tags": ["transcripts", "backup", "git", "tokens", "cost", "mod"]
+    },
+    {
       "name": "git",
       "source": "./plugins/git",
       "category": "workflow",
