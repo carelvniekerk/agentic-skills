@@ -243,6 +243,25 @@ run_hook "$GATE" "$G" "$(stop_event s8)"
 check_has "Changed file is passed to the tool" "$OUT" "src/b.ts"
 check_lacks "Unchanged file is not passed to the tool" "$OUT" "src/a.ts"
 
+echo "== turn-gate: outside git"
+N=$(mktemp -d "$WORK/nogit.XXXXXX")
+mkdir -p "$N/app/src"
+printf '{ "name": "app" }\n' >"$N/app/package.json"
+printf '{}\n' >"$N/app/biome.json"
+stub "$N/app" biome 1 "finding"
+printf 'old\n' >"$N/app/src/old.ts"
+touch -t 202001010000 "$N/app/src/old.ts"
+printf '{"timestamp":"2021-01-01T00:00:00.000Z"}\n' >"$WORK/transcript.jsonl"
+nogit_event() { jq -nc --arg s "$1" --arg t "$WORK/transcript.jsonl" '{hook_event_name:"Stop", session_id:$s, transcript_path:$t}'; }
+run_hook "$GATE" "$N" "$(nogit_event n1)"
+check "Outside git, file older than the session: not blocked" "" "$OUT"
+printf 'new\n' >"$N/app/src/new.ts"
+run_hook "$GATE" "$N" "$(nogit_event n2)"
+check "Outside git, file written in the session: blocked" block "$(jq -r '.decision' <<<"$OUT")"
+run_hook "$GATE" "$N" "$(stop_event n3)"
+check "Outside git, no transcript: not blocked" "" "$OUT"
+check_has "No transcript: says so on stderr" "$ERR" "session start is unknown"
+
 echo "== turn-gate: ESLint and Prettier"
 E=$(new_project)
 printf 'export default [];\n' >"$E/eslint.config.js"

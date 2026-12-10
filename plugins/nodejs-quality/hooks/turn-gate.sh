@@ -44,8 +44,18 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
     } | sort -u
   )
 else
+  # Outside git there is no diff, and every file below a folder of repositories
+  # is not a change. Only files written since the session began count.
+  transcript=$(jq -r '.transcript_path // empty' <<<"$input" 2>/dev/null)
+  started=$(jq -r 'select(.timestamp) | .timestamp' "$transcript" 2>/dev/null | head -n 1)
+  marker=$(mktemp "${TMPDIR:-/tmp}/nodejs-turn-gate.start.XXXXXX") || exit 0
+  trap 'rm -f "$marker"' EXIT
+  if [[ -z "$started" ]] || ! touch -d "${started:0:19}Z" "$marker" 2>/dev/null; then
+    echo "quality gate: not a git repository and the session start is unknown, so changed files were not checked." >&2
+    exit 0
+  fi
   collect < <(
-    find . \( -path ./.git -o -path '*/node_modules' \) -prune -o -type f \
+    find . \( -path ./.git -o -path '*/node_modules' \) -prune -o -type f -newer "$marker" \
       \( -name '*.ts' -o -name '*.tsx' -o -name '*.mts' -o -name '*.cts' \
       -o -name '*.js' -o -name '*.jsx' -o -name '*.mjs' -o -name '*.cjs' \) -print \
       | sed 's|^\./||' | sort -u
@@ -78,7 +88,7 @@ add() { [[ -n "$2" ]] && report="${report}${1}:"$'\n'"${2}"$'\n\n'; }
 cap() { head -n 60; }
 
 tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/nodejs-turn-gate.XXXXXX")
-trap 'rm -rf "$tmp_dir"' EXIT
+trap 'rm -rf "$tmp_dir" "${marker:-}"' EXIT
 
 # Run a checker and sort its result into findings, tool failure or clean.
 # Arguments: label, then the command.
