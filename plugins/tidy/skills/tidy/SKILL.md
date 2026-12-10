@@ -19,7 +19,7 @@ Say these in the first message, in one short list:
 - Removed skills are moved to `~/.claude/tidy-backup/YYYY-MM-DD/`, never deleted.
 - "Unused" means no use in 30 days. "Stale" means no run in 30 days.
 - Switching off a mod sets it to false in `~/.claude/mods/switches.json`. Deleting a mod moves its folder to the backup folder.
-- Changes to memory, `CLAUDE.md` and `.claude/rules/` come from `dreaming:dream`. A ticked row there still gets dream's own diff and approval in chat, and memory is snapshotted in git first.
+- Changes to memory, `CLAUDE.md` and `.claude/rules/` come from `dreaming:dream`. A ticked row there still gets dream's own diff and approval in chat, and memory is snapshotted first.
 - Archived chats can be brought back. Deleted chats and deleted artifacts are gone for good.
 
 ## Steps
@@ -175,7 +175,7 @@ Do this once per project, before the other `edit_file` rows that name the same f
 3. Otherwise remove from `<project>/dream-staging/` every staged file that has no ticked row, and drop the text of each unticked Promotions, Project files or Global entry from its staged file with Edit, using the exact text from the report.
 Leave a deletion in `REPORT.md` untouched, because dream asks about each deletion in its own question and only offers one when it was ticked, so answer that question with the ticked deletions only.
 4. Run `/dreaming:dream apply <folder>`.
-It shows its own diff and asks its own questions, and it commits memory with a snapshot before it writes.
+It shows its own diff and asks its own questions, and it snapshots memory before it writes.
 Say in chat that this is a second approval on purpose, because `CLAUDE.md` and `.claude/rules/` are shared with the team.
 5. If dream reports an anomaly, such as a target that changed after the proposal, report it and do not retry it by hand.
 

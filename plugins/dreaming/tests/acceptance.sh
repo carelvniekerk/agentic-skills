@@ -441,7 +441,7 @@ front() { awk '/^---$/{n++; next} n==1' "$1"; }
 yes_no() { if "$@" >/dev/null 2>&1; then echo yes; else echo no; fi; }
 
 check "retro: name is retro" yes "$(yes_no grep -qx 'name: retro' "$RETRO")"
-check "retro: user-invoked only" yes "$(yes_no grep -qx 'disable-model-invocation: true' <(front "$RETRO"))"
+check "retro: Claude may invoke it, for code-projects:retro" no "$(yes_no grep -qx 'disable-model-invocation: true' <(front "$RETRO"))"
 check "retro: tools have no Bash beyond find and date" yes \
   "$(front "$RETRO" | grep '^allowed-tools:' | grep -qE 'Bash\((find|date) \*\)' && ! front "$RETRO" | grep '^allowed-tools:' | grep -qE 'Bash\((rm|git|cp|mv)' && echo yes || echo no)"
 check "retro: writes only under memory/retro" yes "$(yes_no grep -q 'memory/retro/' "$RETRO")"
@@ -459,6 +459,9 @@ check "dreamer: report has a Setup changes heading" yes "$(yes_no grep -q 'Globa
 check "dream: shows Setup changes as advice only" yes "$(yes_no grep -q 'Setup changes section in full' "$DREAM")"
 check "retro skill has no em or en dash" yes \
   "$(grep -q -e $'\xe2\x80\x94' -e $'\xe2\x80\x93' "$RETRO" && echo no || echo yes)"
+
+check "memory_git.py: unit tests pass" yes \
+  "$(yes_no uv run -q --no-project --python 3.14 python -m unittest discover -s "$(dirname "${BASH_SOURCE[0]}")/acceptance")"
 
 printf '\n%s passed, %s failed\n' "$pass" "$fail"
 ((fail == 0))

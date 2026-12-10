@@ -3,10 +3,9 @@ name: retro
 description: >-
   Run a retrospective on a finished Claude Code session and record what its setup got wrong as retro notes with a recurrence count, for dreaming:dream to weigh later.
   Reads the session transcript for friction the environment caused (slow navigation, a check that would have caught a mistake, a missing coding standard, an expensive tool call, information the agent could not reach) and writes one note per finding.
-  Run by the user at the end of a session, with an optional session id or "last".
+  Run it only when the user asks for a retro, at the end of a session or on a past one, or when code-projects:retro asks for it, with an optional session id or "last".
   Lessons from the user's own corrections are dreaming:note, and consolidating or applying changes is dreaming:dream.
 argument-hint: "[session id | last]"
-disable-model-invocation: true
 allowed-tools: Read Glob Grep Write Edit Bash(find *) Bash(date *)
 ---
 
