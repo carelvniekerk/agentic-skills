@@ -156,6 +156,11 @@ A skill about Python dotfiles belongs in `config`, not a new `python` plugin.
 Build a requested hook, agent, skill or MCP server as a plugin in this repository, never as a file in `~/.claude` or a dotfiles repository, because only a plugin is installable and travels with the marketplace.
 If an inherited plan places the work outside a plugin, raise the conflict before building.
 
+When asked to build on an external tool or plugin, wire it in as asked, as a dependency that the skill or agent really runs.
+Do not substitute copied text or an optional call.
+State a cost or risk once and then build it.
+Name a genuine blocker, such as a missing licence or a failed install, with its evidence.
+
 Create a new plugin only when no existing one fits, and only when you would want to install it independently of the others.
 A plugin is the unit of installation and of context cost — every enabled plugin's skill descriptions load on every turn.
 Two skills that are always wanted together belong in one plugin; a skill you would want in only one project belongs in its own.
