@@ -96,9 +96,9 @@ Staging directory: $stage
 State file: $state
 Project root: $root
 Global instructions file: $HOME/.claude/CLAUDE.md
-Second, the agent writes a proposal and a report only under the staging directory, and the user's own request does not wait for it.
+Second, the agent writes a proposal only under the staging directory and returns its report, which is not saved to a file, and the user's own request does not wait for it.
 It may propose changes to the project's CLAUDE.md and .claude/rules/ files as well, including moving a memory that is a team-wide rule into CLAUDE.md, and to the global instructions file for feedback that applies to every project.
-Third, when the agent reports back, the dreaming:dream skill (argument: apply) shows the diff and asks the user, and nothing is written to the memory directory, a project file or the global instructions file before that approval."
+Third, when the agent reports back, run the dreaming:dream skill (argument: apply) with that report: it applies the memory and project file changes, commits and pushes them, and asks the user only about deletions and the global instructions file."
 
 jq -n --arg c "$context" '{
   hookSpecificOutput: {

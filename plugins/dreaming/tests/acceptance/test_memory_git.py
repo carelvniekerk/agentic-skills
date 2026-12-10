@@ -85,6 +85,46 @@ class MemoryGitTest(unittest.TestCase):
         applied = self.call("commit", "--message", "dream: apply consolidation")
         return snapshot["ref"] if snapshot["mode"] == "copy" else applied["ref"]
 
+    def remote(self) -> Path:
+        """Give the outer repository a bare remote that holds its branch."""
+        bare = self.tmp / "remote.git"
+        self.git(self.tmp, "init", "-q", "--bare", str(bare))
+        self.git(self.root, "remote", "add", "origin", str(bare))
+        self.git(self.root, "push", "-q", "origin", "HEAD")
+        return bare
+
+    def test_commit_pushes_dream_commits_to_the_remote(self) -> None:
+        """The remote ends at the commit of the pass."""
+        self.outer()
+        bare = self.remote()
+        self.call("snapshot")
+        (self.memory / "MEMORY.md").write_text("after\n")
+        applied = self.call("commit", "--message", "dream: apply consolidation")
+        self.assertEqual(applied["push"], "pushed")
+        self.assertEqual(self.git(bare, "rev-parse", "HEAD"), applied["ref"])
+
+    def test_commit_does_not_publish_other_unpushed_commits(self) -> None:
+        """A commit the user has not pushed keeps the branch local."""
+        transcript = self.outer()
+        bare = self.remote()
+        before = self.git(bare, "rev-parse", "HEAD")
+        transcript.write_text("two\n")
+        self.git(self.root, "commit", "-qam", "chore: mine")
+        self.call("snapshot")
+        (self.memory / "MEMORY.md").write_text("after\n")
+        applied = self.call("commit", "--message", "dream: apply consolidation")
+        self.assertIn("other unpushed commits", applied["push"])
+        self.assertEqual(self.git(bare, "rev-parse", "HEAD"), before)
+
+    def test_commit_without_a_remote_says_so(self) -> None:
+        """Nothing is pushed and the commit still happens."""
+        self.outer()
+        self.call("snapshot")
+        (self.memory / "MEMORY.md").write_text("after\n")
+        applied = self.call("commit", "--message", "dream: apply consolidation")
+        self.assertEqual(applied["push"], "no remote")
+        self.assertIsNotNone(applied["ref"])
+
     def test_ac_17_reverts_the_pass_and_nothing_else(self) -> None:
         """A later memory and a live transcript survive the revert."""
         transcript = self.outer()

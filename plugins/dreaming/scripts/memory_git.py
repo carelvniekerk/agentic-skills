@@ -135,6 +135,56 @@ def commit(memory: Path, message: str) -> str | None:
     return git(memory, "rev-parse", "HEAD")
 
 
+def push(memory: Path) -> str:
+    """Push the memory repository when only dream commits are waiting.
+
+    Args:
+        memory: The memory directory.
+
+    Returns:
+        `pushed`, `up to date`, `no remote` or why nothing was pushed.
+
+    """
+    try:
+        remotes = git(memory, "remote").split()
+        if not remotes:
+            return "no remote"
+        return send(memory, "origin" if "origin" in remotes else remotes[0])
+    except Refused as error:
+        return f"not pushed: {error}"
+
+
+def send(memory: Path, remote: str) -> str:
+    """Send the waiting dream commits to the branch of the same name.
+
+    Args:
+        memory: The memory directory.
+        remote: The remote name.
+
+    Returns:
+        `pushed` or `up to date`.
+
+    Raises:
+        Refused: If git fails or the push would send anyone else's commit.
+
+    """
+    branch = git(memory, "symbolic-ref", "--short", "HEAD")
+    listed = git(memory, "ls-remote", remote, f"refs/heads/{branch}")
+    if not listed:
+        message = f"{remote} has no branch {branch}"
+        raise Refused(message)
+    log_range = f"{listed.split()[0]}..HEAD"
+    subjects = git(memory, "log", "--format=%s", log_range).splitlines()
+    if not subjects:
+        return "up to date"
+    # A push sends the whole branch, so anyone else's commit holds it back.
+    if not all(s.startswith(("dream: ", 'Revert "dream: ')) for s in subjects):
+        message = "other unpushed commits are on the branch"
+        raise Refused(message)
+    git(memory, "push", "-q", remote, f"HEAD:refs/heads/{branch}")
+    return "pushed"
+
+
 def snapshot(memory: Path) -> dict:
     """Record the state before a pass.
 
@@ -168,11 +218,13 @@ def apply(memory: Path, message: str) -> dict:
 
     Returns:
         `mode` and the `ref` that undoes the pass, None when nothing changed or
-        the snapshot already holds the ref.
+        the snapshot already holds the ref, with the outcome of the `push` in git
+        mode.
 
     """
     if not is_ignored(memory):
-        return {"mode": "git", "ref": commit(memory, message)}
+        made = commit(memory, message)
+        return {"mode": "git", "ref": made, "push": push(memory)}
     copies = sorted((snapshots() / memory.parent.name).glob("*"))
     if copies:
         (copies[-1] / "after.json").write_text(json.dumps(hashes(memory)))

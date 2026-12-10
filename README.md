@@ -118,8 +118,9 @@ It drops memories that a project file already states, merges rules that two proj
 It weighs each lesson by its recurrence, puts a lesson repeated within one session first, routes a directory-scoped lesson to a `.claude/rules/` file with `paths:`, and flags a rule that is already written down but still ignored as a candidate for a hook.
 It never promotes a `user` memory into a project file and leaves `CLAUDE.local.md` alone.
 A lesson that applies to every project can go into `~/.claude/CLAUDE.md`, which always gets its own question, and when chezmoi manages that file the change goes to the chezmoi source and only that target is applied.
-`/dreaming:dream apply` shows the diff, snapshots memory in whichever git repository holds it (creating one inside the memory directory when there is none), and applies the changes only on your approval, with project files, the global file and deletions approved in separate questions.
-It leaves project file changes uncommitted in the working tree, so `git diff` shows them and your own workflow commits them.
+`/dreaming:dream apply` snapshots memory in whichever git repository holds it (creating one inside the memory directory when there is none), applies the memory and project file changes and shows the diff afterwards.
+Only deletions and the global file are asked about first.
+It commits what it changed and pushes where a remote exists, unless the push would send commits that the pass did not make.
 `/dreaming:dream all` runs each project on its own, and `/dreaming:dream revert` undoes a pass.
 `/dreaming:retro` runs when you invoke it at the end of a session, or when `code-projects:retro` asks for it.
 It writes environment findings to `memory/retro/` with a recurrence count and no `MEMORY.md` pointer, and `dream` shows the ones seen in two or more sessions as a setup-changes section, which is advice only.
