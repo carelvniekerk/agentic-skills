@@ -96,11 +96,11 @@ agentic-skills/
     │   └── evals/            trigger and near-miss cases for transcript
     └── code-projects/
         ├── .claude-plugin/plugin.json
-        ├── hooks/            hooks.json + register.tsx (the mod)
+        ├── hooks/            hooks.json + register.tsx (the mod), upkeep-reminder.sh
         ├── lib/              report.ts, shared by the mod
         ├── scripts/          usage, pricing, projects, report, vault, secret_scan, importer, organise, retro_state + prices.json
         ├── skills/           init, exclude, backup, cleanup, consolidate, import-chat, retro, chat
-        ├── tests/            acceptance.sh, acceptance/, test_attribution.py, test_safety.py
+        ├── tests/            acceptance.sh, acceptance/, test_attribution.py, test_safety.py, test_reminder.py
         └── evals/            trigger and near-miss cases for chat
 ```
 
@@ -135,7 +135,7 @@ The authoring meta-skills live in the `meta` plugin like everything else, so the
 | `tidy` | tidy: audits a desktop setup in five parts (interface, memory and context, skills, connectors, scheduled tasks) and builds one dark checklist page. Memory, CLAUDE.md and rules changes come from a propose-only `dreaming:dream` run. Applies only ticked rows after a yes in chat. Skill only; has no plugin dependencies, needs the `uv` binary on `PATH`, and uses `dreaming:dream` or `desktop-dreamer:dream` when either is installed; needs the desktop app's session tools | `/tidy:tidy` |
 | `atuin` | history, plus 1 Haiku agent (shell-history) and hooks: a PreToolUse guard that carries the permission policy for the Atuin tools, because a plugin cannot ship permission rules. Registers the local `atuin mcp` server in `.mcp.json`, which also connects it in the main session, because a plugin agent ignores `mcpServers`. Needs Atuin 18.25.1 or newer and `jq`, and it changes no Atuin setting. `history` runs the agent as a forked skill | `/atuin:history` |
 | `granola` | transcript: finds one meeting in Granola, shows a numbered list, waits for the user's pick and returns its transcript, AI summary, private notes and attendees to the calling task, with `Me` and `Them` relabelled by fixed rules. Returns only and files nothing. Its description is worded to fire on any task built on a meeting, such as minutes, a follow-up or a knowledge-base note. Registers the hosted Granola MCP server in `.mcp.json`, which needs an OAuth login through `/mcp`, and the transcript tool needs a paid Granola plan. Transcripts carry third-party speech to a hosted service, so DSGVO applies. Skill only, no agents or hooks | `/granola:transcript` |
-| `code-projects` | init, exclude, backup, cleanup, consolidate, import-chat, retro, chat + a mod (`/local-dash`, `/global-dash`) + Python scripts; depends on `dreaming`. Backs up `~/.claude/projects` in place to a private remote with one branch per Mac and no `main`. The projects `.gitignore` is the exclusion list, a push needs a review and a yes, and excluding an already pushed directory rebuilds this Mac's branch without it (`git commit-tree`, no extra tool) and force-pushes. The projects directory is live session data, so nothing checks out, pulls, merges or cleans there. Cost is estimated from `scripts/prices.json`, dated, which needs a manual update when prices change. Needs `uv` and `git` | `/code-projects:backup`, `/local-dash` |
+| `code-projects` | init, exclude, backup, cleanup, consolidate, import-chat, retro, chat + a mod (`/local-dash`, `/global-dash`) + Python scripts + a SessionStart hook that reminds the user once a week of an overdue backup or retro; depends on `dreaming`. Backs up `~/.claude/projects` in place to a private remote with one branch per Mac and no `main`. The projects `.gitignore` is the exclusion list, a push needs a review and a yes, and excluding an already pushed directory rebuilds this Mac's branch without it (`git commit-tree`, no extra tool) and force-pushes. The projects directory is live session data, so nothing checks out, pulls, merges or cleans there. Cost is estimated from `scripts/prices.json`, dated, which needs a manual update when prices change. Needs `uv` and `git` | `/code-projects:backup`, `/local-dash` |
 
 Plugin skills are **always** namespaced by the plugin name.
 The plugin's `name` field is therefore the slash prefix your future self types every day — keep it short.

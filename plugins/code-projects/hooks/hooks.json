@@ -1,3 +1,17 @@
 {
-  "modules": ["./register.tsx"]
+  "modules": ["./register.tsx"],
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/upkeep-reminder.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
 }

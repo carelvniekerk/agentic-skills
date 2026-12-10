@@ -38,6 +38,7 @@ Start with `/code-projects:init <remote url>`, then `/code-projects:exclude` to 
 Transcripts hold everything said in a session, so a push of client projects is a DSGVO and contract question.
 `cleanup`, `consolidate` and `import-chat` tidy the directories and bring a single session over from the other Mac, and `retro` runs `dreaming:retro` over changed sessions up to a cap you set.
 `/local-dash` and `/global-dash` open a pane with tokens and estimated cost, and `/code-projects:chat` answers questions about the same figures.
+Once a week, a `SessionStart` hook reminds you when no backup was pushed or no retrospective ran in the last seven days, and stays silent until you have set up the backup or run a retrospective.
 It needs `uv` and `git`, depends on `dreaming`, and is tested by `plugins/code-projects/tests/acceptance.sh`.
 
 - **`git`** — conversation-aware commits that review every diff and split unrelated changes into separate logical commits, plus an end-to-end pull request flow with tests, lint, type-check, explicit review gates, and merge.

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "code-projects",
-  "description": "Backs up ~/.claude/projects to a private git repository with one branch per Mac, tidies and consolidates project directories, runs dreaming:retro over changed sessions and shows token use and cost in a mod (/local-dash, /global-dash) and in chat. Requires uv and git.",
+  "description": "Backs up ~/.claude/projects to a private git repository with one branch per Mac, tidies and consolidates project directories, runs dreaming:retro over changed sessions and shows token use and cost in a mod (/local-dash, /global-dash) and in chat. A SessionStart hook reminds you once a week when a backup or retrospective is overdue. Requires uv and git.",
   "author": {
     "name": "Carel van Niekerk",
     "email": "code@carelvniekerk.com",
