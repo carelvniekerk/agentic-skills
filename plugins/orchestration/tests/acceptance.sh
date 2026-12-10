@@ -59,6 +59,8 @@ check "PreToolUse: handler fields identical" '["prompt|claude-sonnet-5-5|true|30
 check "PreToolUse: one shared prompt" 1 "$(jq '[(.hooks.PreToolUse[] | select(.matcher == "Bash") | .hooks)[].prompt] | unique | length' "$HOOKS_JSON")"
 check "PreToolUse: prompt reads \$ARGUMENTS" true "$(jq -r '(.hooks.PreToolUse[] | select(.matcher == "Bash") | .hooks)[0].prompt | contains("$ARGUMENTS")' "$HOOKS_JSON")"
 
+check "PreToolUse: prompt allows the scratch folder" true "$(jq -r '(.hooks.PreToolUse[] | select(.matcher == "Bash") | .hooks)[0].prompt | contains("inside a scratch folder is fine")' "$HOOKS_JSON")"
+
 check "Stop: two handlers, agent then command" "2 agent command" \
   "$(jq -r '.hooks.Stop | "\(map(.hooks | length) | add) \(.[0].hooks[0].type) \(.[1].hooks[0].type)"' "$HOOKS_JSON")"
 check "Stop gate: exec form with uv" "uv" "$(jq -r '.hooks.Stop[1].hooks[0].command' "$HOOKS_JSON")"
