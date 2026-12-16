@@ -118,6 +118,9 @@ Run the new tests.
 Each must fail, and each must fail because the behaviour is missing and not because the test is broken.
 A test that passes before any implementation is checking nothing, so fix or remove it, and a test that errors on a typo is not yet a test.
 
+Then run the project's lint and format check on the test files and fix what it reports, because the lock denies every edit to them and a lint error that survives it stalls Phase 3 until the user steps in.
+Run the type checker only where the modules under test already exist, because a red suite imports modules that do not exist yet and fails the check for that reason alone.
+
 Then review the tests before you lock them, because a wrong test frozen by Phase 2 can only be changed by the user.
 Create `.implement/` with `mkdir -p .implement`.
 Keep it out of git with `uv run --script ${CLAUDE_PLUGIN_ROOT}/skills/drift-check/scripts/drift-scan.py ignore`, which writes `.git/info/exclude` and touches no tracked file.
