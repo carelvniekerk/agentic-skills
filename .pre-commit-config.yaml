@@ -94,3 +94,21 @@ repos:
                 exit $status'
             pass_filenames: false
             files: ^plugins/
+
+          # Run the acceptance suite of each plugin a commit touches. A plugin
+          # without tests/acceptance.sh is skipped, and evals/ cannot change what
+          # the suites check. The suites need neither network nor a login, and
+          # take 0 to 6 seconds each apart from code-projects at about 22.
+          - id: plugin-acceptance
+            name: plugin acceptance tests (changed plugins)
+            language: system
+            entry: >-
+                bash -c 'status=0;
+                for p in $(printf "%s\n" "$@" | cut -d/ -f1-2 | sort -u); do
+                  t="$p/tests/acceptance.sh";
+                  [ -f "$t" ] || continue;
+                  out=$(bash "$t" 2>&1) || { echo "FAILED: $t"; echo "$out" | tail -40; status=1; };
+                done;
+                exit $status' --
+            files: ^plugins/
+            exclude: ^plugins/[^/]+/evals/

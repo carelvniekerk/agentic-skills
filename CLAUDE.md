@@ -333,6 +333,10 @@ claude plugin validate plugins/<name>/skills   # the skill files themselves
 `pre-commit install` wires up the hooks in `.pre-commit-config.yaml`.
 They run the three `claude plugin validate` invocations above automatically, alongside whitespace, JSON, and spelling checks.
 
+`plugin-acceptance` runs `tests/acceptance.sh` for each plugin a commit touches, apart from changes under `evals/`.
+A plugin without that script is skipped.
+`code-projects` takes about 22 seconds, and the other suites take 6 seconds or less.
+
 `ruff-check`, `ruff-format` and `ty-check` run on the Python hook scripts under `plugins/*/hooks`.
 `ruff.toml` pins `target-version = "py314"` to match the `requires-python = ">=3.14"` floor in the scripts' PEP 723 header.
 The target must never exceed that floor, because a newer one could make ruff emit syntax the oldest accepted interpreter rejects.
