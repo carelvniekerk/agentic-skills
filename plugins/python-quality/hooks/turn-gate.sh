@@ -51,7 +51,21 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
     } | sort -u
   )
 else
-  collect < <(find . -path ./.git -prune -o \( -name '*.py' -o -name '*.pyi' \) -print | sed 's|^\./||' | sort -u)
+  # Outside git there is no diff, and every file below a folder of repositories
+  # is not a change. Only files written since the session began count.
+  transcript=$(jq -r '.transcript_path // empty' <<<"$input" 2>/dev/null)
+  started=$(jq -r 'select(.timestamp) | .timestamp' "$transcript" 2>/dev/null | head -n 1)
+  marker=$(mktemp "${TMPDIR:-/tmp}/python-turn-gate.start.XXXXXX") || exit 0
+  trap 'rm -f "$marker"' EXIT
+  if [[ -z "$started" ]] || ! touch -d "${started:0:19}Z" "$marker" 2>/dev/null; then
+    echo "quality gate: not a git repository and the session start is unknown, so changed files were not checked." >&2
+    exit 0
+  fi
+  collect < <(
+    find . \( -path ./.git -o -path '*/node_modules' -o -path '*/.venv' -o -path '*/site-packages' \) -prune \
+      -o -type f -newer "$marker" \( -name '*.py' -o -name '*.pyi' \) -print \
+      | sed 's|^\./||' | sort -u
+  )
 fi
 
 files=()
@@ -80,7 +94,10 @@ add() { [[ -n "$2" ]] && report="${report}${1}:"$'\n'"${2}"$'\n\n'; }
 # Diagnostics come back on stdout; stderr is kept separate so uvx's own warnings
 # on the fallback path cannot land in the report as phantom findings.
 stderr_file=$(mktemp "${TMPDIR:-/tmp}/turn-gate.XXXXXX")
-trap 'rm -f "$stderr_file"' EXIT
+trap 'rm -f "$stderr_file" "${marker:-}"' EXIT
+
+# Output is capped so one noisy check cannot flood the block message.
+cap() { head -n 60; }
 
 # All four checkers share one convention: 0 is clean, 1 is findings, anything
 # else means the tool could not run. A tool that could not run is reported to
@@ -92,9 +109,9 @@ run_check() {
   out=$("$@" 2>"$stderr_file"); rc=$?
   case $rc in
     0) ;;
-    1) add "$label" "$out" ;;
+    1) add "$label" "$(cap <<<"$out")" ;;
     127) echo "quality gate: the $label check was skipped, its tool is not reachable." >&2 ;;
-    *) printf 'quality gate: the %s check could not run:\n%s\n%s\n' "$label" "$out" "$(cat "$stderr_file")" >&2 ;;
+    *) printf 'quality gate: the %s check could not run:\n%s\n%s\n' "$label" "$(cap <<<"$out")" "$(cap <"$stderr_file")" >&2 ;;
   esac
 }
 
