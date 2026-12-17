@@ -62,11 +62,11 @@ It depends on `writing`: `deep-research`, `literature-review`, `source-compariso
 `tldr`, `eli5`, `external-research` and `peer-review` are not copyedited.
 
 - **`python-quality`** — no skills and no agents.
-It ships three hooks that enforce Python hygiene without asking Claude to remember to.
+It ships three hooks that enforce Python hygiene without asking Claude to remember to, and it registers the `ty` language server.
 See [Python quality hooks](#python-quality-hooks) below.
 
 - **`nodejs-quality`**: no skills and no agents.
-The same three hooks as `python-quality`, for JavaScript and TypeScript, built on Biome, or on ESLint and Prettier when the project configures those, plus the `tsc` type check.
+The same three hooks as in `python-quality`, for JavaScript and TypeScript, built on Biome, or on ESLint and Prettier when the project configures those, plus the `tsc` type check.
 See [Node.js quality hooks](#nodejs-quality-hooks) below.
 
 - **`chezmoi`** — one hook that refuses to edit a chezmoi-managed dotfile in the working tree and names the source file to edit instead.
@@ -301,6 +301,7 @@ The skill degrades to `hf_fs`, then `WebFetch`, then `WebSearch` when a tool is 
 
 The `python-quality` plugin carries no skills and no agents.
 Its three hooks fire on the lifecycle instead, so the rules hold whether or not Claude remembers them.
+The plugin also registers `uvx ty server` as the language server for `.py` and `.pyi` files, which gives Claude diagnostics after edits and code navigation.
 
 | Event         | Script             | Does                                                                                          |
 | ------------- | ------------------ | --------------------------------------------------------------------------------------------- |
@@ -316,9 +317,13 @@ claude plugin install python-quality@agentic-skills
 
 ### What it needs on PATH
 
-`jq` is the only hard requirement.
+`jq` is the only hard requirement for the hooks.
 
-`ruff`, `ty`, and the four `pre-commit-hooks` console scripts (`detect-private-key`, `check-docstring-first`, `trailing-whitespace-fixer`, `end-of-file-fixer`) are each resolved from PATH first and fall back to `uvx`, so the plugin works on a machine with none of them installed.
+The language server runs `uvx ty server`, so it needs `uv`.
+`uvx` uses the version from `uv tool install ty` when there is one, and otherwise downloads `ty` on first use.
+Without `uv` the server fails to start and the hooks still work with the tools on PATH.
+
+`ruff`, `ty`, and the four `pre-commit-hooks` console scripts (`detect-private-key`, `check-docstring-first`, `trailing-whitespace-fixer`, `end-of-file-fixer`) are each resolved from PATH first and fall back to `uvx`, so the hooks work on a machine with none of them installed.
 The fallback pays uvx's resolution cost on every invocation, and `fix-on-write.sh` calls ruff three times per write, so install them once for the fast path:
 
 ```bash

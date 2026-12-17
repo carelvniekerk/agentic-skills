@@ -54,7 +54,7 @@
       "name": "python-quality",
       "source": "./plugins/python-quality",
       "category": "workflow",
-      "tags": ["hooks", "python", "ruff", "ty", "type-checking", "quality-gate", "secrets"]
+      "tags": ["hooks", "python", "ruff", "ty", "type-checking", "quality-gate", "secrets", "lsp"]
     },
     {
       "name": "nodejs-quality",

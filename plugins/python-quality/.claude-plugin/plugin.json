@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "python-quality",
-  "description": "Deterministic Python quality gates as hooks — refuses writes containing private keys, auto-fixes formatting and lint after every edit, and blocks the turn until the Python files changed in it pass ruff and ty. Requires jq; ruff, ty and pre-commit-hooks are each resolved from PATH first and fall back to uvx.",
+  "description": "The ty language server, and deterministic Python quality gates as hooks: refuses writes containing private keys, auto-fixes formatting and lint after every edit, and blocks the turn until the Python files changed in it pass ruff and ty. The language server runs through uvx. The hooks require jq; ruff, ty and pre-commit-hooks are each resolved from PATH first and fall back to uvx.",
   "author": {
     "name": "Carel van Niekerk",
     "email": "code@carelvniekerk.com",
@@ -10,5 +10,15 @@
   "homepage": "https://github.com/carelvniekerk/agentic-skills",
   "repository": "https://github.com/carelvniekerk/agentic-skills",
   "license": "MIT",
-  "keywords": ["hooks", "python", "ruff", "ty", "type-checking", "quality-gate", "secrets"]
+  "keywords": ["hooks", "python", "ruff", "ty", "type-checking", "quality-gate", "secrets", "lsp"],
+  "lspServers": {
+    "ty": {
+      "command": "uvx",
+      "args": ["ty", "server"],
+      "extensionToLanguage": {
+        ".py": "python",
+        ".pyi": "python"
+      }
+    }
+  }
 }

@@ -29,7 +29,7 @@ agentic-skills/
     │   ├── references/       house-style.md, brief-format.md, copyedit-step.md
     │   └── tests/            acceptance.sh
     ├── python-quality/
-    │   ├── .claude-plugin/plugin.json
+    │   ├── .claude-plugin/plugin.json   also declares the ty language server
     │   └── hooks/            hooks.json + the shell scripts it points at
     ├── nodejs-quality/
     │   ├── .claude-plugin/plugin.json
@@ -122,7 +122,7 @@ The authoring meta-skills live in the `meta` plugin like everything else, so the
 | `hf`             | hf + bundled Hugging Face MCP server                                                                                       | `/hf:hf`                       |
 | `langgraph`      | langgraph-multi-agent-architect                                                                                            | `/langgraph:langgraph-…`       |
 | `research`       | deep-research, external-research, literature-review, source-comparison, eli5, tldr, paper-draft, peer-review, paper-code-audit + 4 agents; depends on `writing`, and the five deliverable skills end in `writing:copyedit` | `/research:deep-research`      |
-| `python-quality` | secrets-guard, fix-on-write, turn-gate — hooks only, no skills or agents                                                    | nothing; hooks fire on events  |
+| `python-quality` | secrets-guard, fix-on-write, turn-gate hooks + the `uvx ty server` language server (unpinned, so an installed `uv tool` version wins), no skills or agents | nothing; hooks fire on events  |
 | `nodejs-quality` | secrets-guard, fix-on-write, turn-gate: hooks only, no skills or agents                                                     | nothing; hooks fire on events  |
 | `chezmoi`        | chezmoi-guard — hook only, no skills or agents                                                                             | nothing; hooks fire on events  |
 | `uv`             | uv-redirect, launch-manifest — hooks only, no skills or agents                                                             | nothing; hooks fire on events  |
