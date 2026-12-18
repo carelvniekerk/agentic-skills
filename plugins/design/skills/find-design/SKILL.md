@@ -1,11 +1,9 @@
 ---
 name: find-design
 description: >-
-  Find a DESIGN.md design system and add it to the current project as DESIGN.md. Searches the user's own design systems kept in this skill's references folder first, then the VoltAgent awesome-design-md collection on GitHub (about 130 brand-inspired files), shows a numbered list and copies the chosen file after asking before it overwrites an existing DESIGN.md.
-  Make sure to use this skill whenever the user asks for a DESIGN.md, a design system file or a visual style to drop into a project, wants their UI to look like a named brand or product ("like Stripe", "Linear style", "a Claude-like look"), asks which design systems they have or which exist, or says "find me a design", even if they do not say "DESIGN.md".
-  Writing a new DESIGN.md from scratch, building the UI itself and reviewing existing UI are not this skill.
+  Find a DESIGN.md design system and install it in the current project as DESIGN.md. Make sure to use this skill whenever the user asks for a DESIGN.md or a design system file, wants a UI to look like a named brand or product ("like Stripe", "Linear style", "a Claude-like look"), asks for a visual style, theme or look to drop into a project, asks which design systems they have or which exist, names one of their own systems (oneui9-meets-liquadglass for Crux, liquadglass-dracula for the dashboard) or says "find me a design", even if they never say "DESIGN.md". It searches the user's own systems first, then the VoltAgent awesome-design-md collection on GitHub, lists the matches by number and asks before it overwrites an existing DESIGN.md. Not for writing a DESIGN.md from scratch, building the UI itself or reviewing existing UI.
 argument-hint: "[brand or style words]"
-allowed-tools: Read Glob Write AskUserQuestion Bash(uv run *) WebFetch
+allowed-tools: Glob AskUserQuestion WebFetch Bash(uv run --script *find_design.py *)
 effort: low
 ---
 
@@ -50,7 +48,7 @@ Do not ask for more detail before you search, because a list is cheap.
 ## Phase 2: search
 
 ```bash
-uv run --script ${CLAUDE_SKILL_DIR}/scripts/find_design.py search <terms>
+uv run --script "${CLAUDE_SKILL_DIR}/scripts/find_design.py" search <terms>
 ```
 
 The JSON holds `results` (ranked, local first on ties), `local_count`, `remote_count` and `remote_error`.
@@ -76,7 +74,7 @@ When one exists, show its first heading and ask whether to overwrite it, keep it
 Never overwrite without a yes.
 
 ```bash
-uv run --script ${CLAUDE_SKILL_DIR}/scripts/find_design.py install --source <local|remote> --slug <slug> --dest <project root>/DESIGN.md
+uv run --script "${CLAUDE_SKILL_DIR}/scripts/find_design.py" install --source <local|remote> --slug <slug> --dest <project root>/DESIGN.md
 ```
 
 Add `--force` only after the user said to overwrite.
