@@ -47,6 +47,11 @@ agentic-skills/
     │   ├── .claude-plugin/plugin.json
     │   ├── hooks/            hooks.json + uv-redirect.sh, launch-manifest.py
     │   └── tests/            acceptance.sh
+    ├── design/
+    │   ├── .claude-plugin/plugin.json
+    │   ├── skills/           find-design (references/systems/ holds the user's own DESIGN.md folders, scripts/find_design.py)
+    │   ├── tests/            acceptance.sh
+    │   └── evals/            trigger and near-miss cases for find-design
     ├── orchestration/
     │   ├── .claude-plugin/plugin.json
     │   ├── agents/           repo-map.md, call-sites.md, api-docs.md
@@ -116,7 +121,7 @@ The authoring meta-skills live in the `meta` plugin like everything else, so the
 
 ---
 
-## The Twenty-One Plugins
+## The Twenty-Two Plugins
 
 | Plugin           | Contains                                                                                                                   | Invoked as                     |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
@@ -131,6 +136,7 @@ The authoring meta-skills live in the `meta` plugin like everything else, so the
 | `rust-quality`   | secrets-guard, fix-on-write (rustfmt), turn-gate (rustfmt, clippy, rust-analyzer diagnostics) hooks + the `rust-analyzer` language server, no skills or agents | nothing; hooks fire on events  |
 | `chezmoi`        | chezmoi-guard — hook only, no skills or agents                                                                             | nothing; hooks fire on events  |
 | `uv`             | uv-redirect, launch-manifest — hooks only, no skills or agents                                                             | nothing; hooks fire on events  |
+| `design`         | find-design: searches the user's own DESIGN.md systems in `references/systems/`, then VoltAgent/awesome-design-md on GitHub (MIT, read from raw.githubusercontent.com), shows a numbered list and copies the pick to `DESIGN.md` in the project root, asking before it overwrites one. Skill only, no agents or hooks. Needs `uv`; the GitHub search falls back to the local files when the network is blocked | `/design:find-design`          |
 | `orchestration`  | delegate, setup, reply-tldr + 3 Haiku agents (repo-map and call-sites on a code graph, api-docs) + hooks: Bash gate, Stop check, TL;DR gate, session context | `/orchestration:setup`         |
 | `meta`           | create-skill, create-hook, create-agent, create-instructions                                                               | `/meta:create-skill`           |
 | `implement`      | ticket, architecture-design, implement, drift-check + 4 read-only reviewer agents (tests, code, architecture, drift) + hooks: test lock, SessionStart drift gate; depends on `orchestration`, `python-quality`, `nodejs-quality` and `rust-quality` | `/implement:ticket`, `/implement:architecture-design` |

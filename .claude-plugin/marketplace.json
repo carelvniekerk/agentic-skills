@@ -81,6 +81,12 @@
       "tags": ["hooks", "uv", "pip", "python", "packaging"]
     },
     {
+      "name": "design",
+      "source": "./plugins/design",
+      "category": "workflow",
+      "tags": ["design", "design-md", "design-system", "ui"]
+    },
+    {
       "name": "orchestration",
       "source": "./plugins/orchestration",
       "category": "workflow",

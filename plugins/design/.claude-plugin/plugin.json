@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "design",
+  "description": "Finds a DESIGN.md design system and adds it to the current project. find-design searches the user's own DESIGN.md files kept in the skill's references folder first, then the VoltAgent/awesome-design-md collection on GitHub (MIT licensed, about 130 brand-inspired files), shows a numbered list, and copies the chosen file to DESIGN.md in the project root after asking before it overwrites one. The GitHub search needs network access to raw.githubusercontent.com and falls back to the local files when it is blocked. Needs uv.",
+  "author": {
+    "name": "Carel van Niekerk",
+    "email": "code@carelvniekerk.com",
+    "url": "https://github.com/carelvniekerk"
+  },
+  "homepage": "https://github.com/carelvniekerk/agentic-skills",
+  "repository": "https://github.com/carelvniekerk/agentic-skills",
+  "license": "MIT",
+  "keywords": ["design", "design-md", "design-system", "ui", "awesome-design-md"]
+}
