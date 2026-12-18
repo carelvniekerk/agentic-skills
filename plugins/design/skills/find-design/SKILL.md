@@ -20,6 +20,17 @@ It has two sources.
 1. Local: the user's own systems, one folder each, at `${CLAUDE_SKILL_DIR}/references/systems/<slug>/DESIGN.md`.
 2. Remote: the `design-md/<slug>/DESIGN.md` files of VoltAgent/awesome-design-md, listed from its README on `raw.githubusercontent.com`.
 
+## Contents
+
+- Phases
+- Phase 1: terms
+- Phase 2: search
+- Phase 3: pick
+- Phase 4: install
+- Phase 5: report
+- Gotchas
+- Strict prohibitions
+
 ## Phases
 
 | Phase | What happens |
