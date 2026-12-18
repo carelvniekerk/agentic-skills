@@ -1,7 +1,7 @@
 ---
 name: implement
 description: >-
-  Build an approved Python or TypeScript/JavaScript design in a test-first loop.
+  Build an approved Python, TypeScript/JavaScript or Rust design in a test-first loop.
   Writes a lean set of acceptance tests from the design's criteria, has them reviewed once before locking them with a hook, implements in the main session, and runs read-only reviewers for code, architecture and, when tests changed, tests in a clean context, one round by default.
   Run it after architecture-design has produced a design the user approved.
 when_to_use: >-
@@ -10,7 +10,7 @@ when_to_use: >-
 argument-hint: "[design document path]"
 disable-model-invocation: true
 effort: high
-allowed-tools: Read Write Edit Glob Grep Agent Bash(uv run *) Bash(uvx ty *) Bash(ruff *) Bash(node_modules/.bin/vitest *) Bash(node_modules/.bin/biome *) Bash(node_modules/.bin/tsc *) Bash(node_modules/.bin/eslint *) Bash(node_modules/.bin/prettier *) Bash(node_modules/.bin/depcruise *) Bash(node_modules/.bin/jest *) Bash(node --test *) Bash(git diff *) Bash(git status *) Bash(git ls-files *) Bash(git rev-parse *) Bash(shasum *) Bash(mkdir *) Bash(rm .implement/loop.json)
+allowed-tools: Read Write Edit Glob Grep Agent Bash(uv run *) Bash(uvx ty *) Bash(ruff *) Bash(node_modules/.bin/vitest *) Bash(node_modules/.bin/biome *) Bash(node_modules/.bin/tsc *) Bash(node_modules/.bin/eslint *) Bash(node_modules/.bin/prettier *) Bash(node_modules/.bin/depcruise *) Bash(node_modules/.bin/jest *) Bash(node --test *) Bash(cargo test *) Bash(cargo clippy *) Bash(cargo fmt --check*) Bash(cargo check *) Bash(cargo tree *) Bash(git diff *) Bash(git status *) Bash(git ls-files *) Bash(git rev-parse *) Bash(shasum *) Bash(mkdir *) Bash(rm .implement/loop.json)
 ---
 
 # Implement
@@ -85,16 +85,16 @@ After the user agrees, remove it with `rm .implement/loop.json` and then write t
 Run `git status --short` and name any change that is not part of this work, since the reviewers' diff would include it.
 
 Record the base with `git rev-parse HEAD`.
-Fix the language from the design's `language` frontmatter, and infer it from `pyproject.toml` or `package.json` only when the field is missing, saying so.
+Fix the language from the design's `language` frontmatter, and infer it from `pyproject.toml`, `package.json` or `Cargo.toml` only when the field is missing, saying so.
 Take the test, lint and type-check commands from the project's `CLAUDE.md`, and fall back to the defaults for the language:
 
-| | Python | TypeScript and JavaScript |
-| --- | --- | --- |
-| Tests | `uv run pytest` | `node_modules/.bin/vitest run --allowOnly=false` |
-| Lint and format | `ruff check`, `ruff format --check` | `node_modules/.bin/biome check .` |
-| Types | `uvx ty check` | `node_modules/.bin/tsc -p . --noEmit --pretty false` |
-| Acceptance test file | `tests/acceptance/test_*.py` | `tests/acceptance/*.test.ts` |
-| Criterion ID in the name | `test_ac_1_empty_cart_raises` | `it("AC-1 rejects an empty cart", ...)` |
+| | Python | TypeScript and JavaScript | Rust |
+| --- | --- | --- | --- |
+| Tests | `uv run pytest` | `node_modules/.bin/vitest run --allowOnly=false` | `cargo test --offline` |
+| Lint and format | `ruff check`, `ruff format --check` | `node_modules/.bin/biome check .` | `cargo clippy --offline --all-targets -- -D warnings`, `cargo fmt --check` |
+| Types | `uvx ty check` | `node_modules/.bin/tsc -p . --noEmit --pretty false` | `cargo check --offline --all-targets` |
+| Acceptance test file | `tests/acceptance/test_*.py` | `tests/acceptance/*.test.ts` | `tests/acceptance/main.rs` and the modules it declares |
+| Criterion ID in the name | `test_ac_1_empty_cart_raises` | `it("AC-1 rejects an empty cart", ...)` | `fn ac_1_empty_cart_is_rejected()` |
 
 For TypeScript and JavaScript, detect what the project uses before you fall back.
 Use Jest or `node --test` when `package.json` names them, and ESLint with Prettier when the project configures those and not Biome.
@@ -104,19 +104,29 @@ Resolve every binary from `node_modules/.bin`, and do not use `npx`, `npm run` o
 If a tool the project needs is not installed, stop and ask, because installing it changes `package.json` and the lockfile.
 Plain JavaScript has no type-check step unless `tsconfig.json` sets `allowJs` and `checkJs`, so say in the report which of the three checks ran.
 
+For Rust, the design names the crate, and in a workspace you run every command from the workspace root with `-p <crate>`.
+The compiler is the type checker, and `cargo clippy` already compiles, so the `cargo check` row is the cheap check for a loop step where lint does not matter yet.
+Pass `--offline` on every cargo command, so that the loop never fetches a crate.
+If a dependency is not in the local cache, cargo stops with `no matching package named ... found` `[probed]`, and you stop and ask, because adding or fetching a crate changes `Cargo.toml` and `Cargo.lock`.
+Do not use `cargo add`, `cargo install`, `cargo update` or `cargo run`.
+A first `cargo test` writes a `Cargo.lock` when the project has none `[probed]`, so name it in the report if it appears in `git status`.
+
 ## Phase 1: acceptance tests first, and their review
 
 Write the smallest set of acceptance tests that proves every criterion, under `tests/acceptance/`, or under the project's own convention if it has one.
 A criterion usually needs one test, and one test may cover several criteria when one scenario shows them all.
 Use parametrised cases instead of near-identical test functions, and share fixtures instead of repeating setup.
 Test only the edge cases a criterion names, and leave the rest to unit tests, because everything in the locked set is frozen for the loop and read by every test review.
-Put every criterion ID a test covers in its name (`test_ac_1_ac_2_empty_cart_raises` in Python, `it("AC-1 AC-2 rejects an empty cart", ...)` in TypeScript), so a reviewer can map tests to criteria.
+Put every criterion ID a test covers in its name (`test_ac_1_ac_2_empty_cart_raises` in Python, `it("AC-1 AC-2 rejects an empty cart", ...)` in TypeScript, `fn ac_1_ac_2_empty_cart_is_rejected()` in Rust), so a reviewer can map tests to criteria.
 Write the tests against the design's interfaces, and do not look at an implementation first.
 Unit tests for your own code come later and are not locked.
 
 Run the new tests.
 Each must fail, and each must fail because the behaviour is missing and not because the test is broken.
 A test that passes before any implementation is checking nothing, so fix or remove it, and a test that errors on a typo is not yet a test.
+In Rust a test target that names an item that does not exist yet fails to compile with `unresolved import` and runs no test at all `[probed]`, so the red state says nothing about its assertions.
+Add the design's public signatures first, with bodies of `todo!()`, so that the tests compile and fail at their assertions `[probed]`, and say in the report that you added them.
+The stubs are signatures from the design and carry no behaviour, so they are not looking at an implementation first.
 
 Then run the project's lint and format check on the test files and fix what it reports, because the lock denies every edit to them and a lint error that survives it stalls Phase 3 until the user steps in.
 Run the type checker only where the modules under test already exist, because a red suite imports modules that do not exist yet and fails the check for that reason alone.
@@ -173,6 +183,7 @@ Run the locked tests, the linter and the type checker after each logical step.
 Follow the language conventions in the `CLAUDE.md` files.
 Run the boundary checks from the design when it names them.
 For a dependency-cruiser check, confirm that the output reports more than zero modules, because it passes silently on a project with TypeScript 7.
+For a Rust design whose boundaries are crates, the compiler enforces them through the `[dependencies]` of each `Cargo.toml`, so a forbidden import fails to build, and `cargo tree -p <crate> --offline` shows what a crate depends on.
 
 You are done with a round's implementation when the locked tests, the linter, the formatter check and the type checker are green.
 Do not start the Phase 4 review on a red suite.
@@ -277,6 +288,11 @@ The default command passes `--allowOnly=false`, and the test reviewer treats `.o
 - A Vitest run that matches no test files exits 1, and `--passWithNoTests` turns that into 0, so do not add the flag to make an empty suite pass.
 - `tsc` in TypeScript 7 refuses file arguments when a `tsconfig.json` is present, so type-check the project with `-p .`.
 - Biome exits 1 for findings and for a broken `biome.json`, so read the output before you call a red run a code problem.
+- `cargo test` exits 0 when a name filter matches no test, printing `running 0 tests` `[probed]`, so never use a filter as the final run, and read the count of passed tests against the number of criteria.
+- `cargo test` exits 0 and prints `1 ignored` for a test marked `#[ignore]` `[probed]`, so the test reviewer treats `#[ignore]` and a `#[cfg(...)]` that compiles a test out as findings in a locked file.
+- `cargo clippy` exits 0 with warnings unless `-D warnings` is passed `[probed]`, and `cargo fmt --check` exits 1 on a difference `[probed]`.
+- A compile error in a test target stops that whole target with `could not compile` `[probed]`, so read the compiler output before you count failures.
+- Build scripts and procedural macros of the project and its dependencies run code during `cargo test`, which is why the rule against fetching crates is the loop's guard and a sandbox is not.
 
 ## Strict prohibitions
 
@@ -298,6 +314,8 @@ The default command passes `--allowOnly=false`, and the test reviewer treats `.o
 | `--no-verify` or any hook bypass | It hides what the checks found |
 | `npx`, `npm install`, `npm run` or any package script | They can fetch code from the network, run arbitrary scripts and change `package.json` or the lockfile |
 | `--passWithNoTests` or `--allowOnly=true` to reach green | An empty or narrowed suite proves nothing |
+| A name filter, `--skip`, `--ignored` or `#[ignore]` on the final Rust test run | A narrowed suite exits 0 and proves nothing |
+| `cargo add`, `cargo install`, `cargo update`, `cargo publish`, `cargo run` or a missing `--offline` | They can fetch code from the network, run arbitrary programs and change `Cargo.toml` or `Cargo.lock` |
 
 ## Reference files
 
