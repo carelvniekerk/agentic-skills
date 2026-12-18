@@ -57,6 +57,17 @@ shasum -a 256 <each locked path> > .implement/brief/round-1/lock.txt
 ```
 
 The lines from `uv run pytest` to `uvx ty check` are the Python commands.
+For Rust, write the same three files with cargo, offline and with clippy denying warnings:
+
+```bash
+cargo test --offline > .implement/brief/round-1/tests.txt 2>&1
+cargo clippy --offline --all-targets -- -D warnings > .implement/brief/round-1/lint.txt 2>&1
+cargo check --offline --all-targets > .implement/brief/round-1/types.txt 2>&1
+```
+
+`cargo test` exits 0 when a filter matches nothing and when tests are `#[ignore]`d `[probed]`, so read the counts in `tests.txt` and not only the exit code.
+Use the project's own commands where `CLAUDE.md` names them.
+
 For TypeScript and JavaScript, write the same three files from the project's local binaries, with these defaults:
 
 ```bash
@@ -79,7 +90,7 @@ A changed locked test is a stop for you before the review, so a `CHANGED` line r
 
 ```text
 Mode: change
-Language: <python, typescript or javascript, from the design's frontmatter>
+Language: <python, typescript, javascript or rust, from the design's frontmatter>
 This is review round <N>. Return the format in your instructions.
 
 ## Task
@@ -107,7 +118,7 @@ Write the test output to `.implement/brief/pre-lock-<N>/tests.txt` with the test
 
 ```text
 Mode: pre-lock
-Language: <python, typescript or javascript, from the design's frontmatter>
+Language: <python, typescript, javascript or rust, from the design's frontmatter>
 This is pre-lock test review round <N>. Return the format in your instructions.
 
 ## Task

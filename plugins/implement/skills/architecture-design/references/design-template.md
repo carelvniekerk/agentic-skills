@@ -8,6 +8,7 @@ A section that has nothing to say is deleted and not filled with a placeholder.
 
 - Frontmatter
 - Sections
+- Additions for a Rust design
 - Acceptance criteria format
 - What the implement skill reads
 
@@ -24,7 +25,7 @@ ticket: docs/tickets/<slug>.md
 ---
 ```
 
-`language` is `python`, `typescript` or `javascript`, and the implement skill takes its commands and conventions from it.
+`language` is `python`, `typescript`, `javascript` or `rust`, and the implement skill takes its commands and conventions from it.
 `ticket` is optional and holds the path of the `implement:ticket` file the design started from, so delete the line when there is none.
 `status` is `draft` until the user approves it, and then `approved`.
 The implement skill refuses a design whose status is `draft` unless the user confirms in the conversation that they approve it.
@@ -63,6 +64,30 @@ Which recommendations rest on a thin or single-source row of the guides, and whi
 12. Design review.
 One block per review round, added by Phase 6 of the skill, in the format of `design-review-brief.md`.
 Delete the section if no review ran, and say why under evidence limits.
+
+## Additions for a Rust design
+
+A Rust design fills the same sections, and adds these rows and notes where they apply.
+`rust.md` explains each one.
+
+1. Structure.
+Add a crate table with one row per crate: its layer, its one-sentence responsibility, the crates it may depend on, and `lib` or `bin`.
+The composition root is the binary crate's `main.rs` or a `build()` function that `main.rs` and the tests share.
+2. Ports.
+For each port, give the trait, the crate that owns it, the dispatch (generic, `enum` or `dyn`) with the reason, and for an async port whether it must be dyn compatible.
+3. Ownership.
+Name who owns each long-lived value, and give the force behind every `Arc<Mutex<T>>`, `Rc<RefCell<T>>` or lifetime parameter on a port.
+Delete the note when the design has none.
+4. Types that carry invariants.
+List the newtypes, typestates and `enum`s that make a state unrepresentable, and the checks that stay at run time.
+5. Errors.
+Give the error type of each library crate and where errors collapse, normally in the binary.
+Say which error enums are `#[non_exhaustive]`.
+6. Boundary checks.
+Give the allowed `[dependencies]` of each crate as a `cargo metadata` check, the `clippy.toml` entries and the `[workspace.lints]` the design relies on, and a fixture that fails each one.
+7. Toolchain.
+State the edition, the minimum Rust version and the lint set, because a lint or an `async fn` in a trait depends on them.
+Acceptance tests are functions named `ac_<n>_<what>`, in `tests/` for the public interface, and none is `#[ignore]`d.
 
 ## Acceptance criteria format
 

@@ -109,6 +109,8 @@ Two other tools were found and not read in detail: Tach, for module dependency r
 
 ## Python practice
 
+This section is for Python. For TypeScript read `typescript.md` and for Rust read `rust.md`, which hold the language practice and the boundary checks for those languages.
+
 - Use the `src` layout for a package, which the Python Packaging Authority describes as a trade-off and not a rule.
 - Define ports as `typing.Protocol`.
 `@runtime_checkable` instance checks look at attribute presence only, so do not use an `isinstance` check against a protocol as a signature guard.

@@ -88,9 +88,11 @@ IDENTIFIER = re.compile(r"^[A-Za-z_]\w*$")
 BACKTICK = re.compile(r"`([^`\n]+)`")
 AC_ROW = re.compile(r"^\|\s*(AC-\d+)\s*\|", re.MULTILINE)
 # A test may cover several criteria, so the name carries a run of IDs:
-# test_ac_1_ac_2_... in Python and "AC-1 AC-2 ..." in TypeScript.
+# test_ac_1_ac_2_... in Python, "AC-1 AC-2 ..." in TypeScript and
+# fn ac_1_ac_2_... (with or without a test_ prefix) in Rust.
 PY_TEST_ID = re.compile(r"\bdef\s+test_((?:ac_\d+_?)+)")
 JS_TEST_ID = re.compile(r"""\b(?:it|test)(?:\.\w+)?\s*\(\s*["'`]((?:AC-\d+[\s,]*)+)""")
+RS_TEST_ID = re.compile(r"\bfn\s+(?:test_)?((?:ac_\d+_?)+)")
 ID_NUMBER = re.compile(r"(?i)ac[-_](\d+)")
 DESIGN_DIR_HINT = re.compile(
     r"design\s+(?:dir(?:ectory)?|documents?|docs)[^`\n]*`([^`\n]+)`",
@@ -479,7 +481,11 @@ def test_ids(files: list[str], root: Path) -> set[str]:
     ids: set[str] = set()
     for rel in files:
         text = (root / rel).read_text(encoding="utf-8", errors="replace")
-        for run in PY_TEST_ID.findall(text) + JS_TEST_ID.findall(text):
+        for run in (
+            PY_TEST_ID.findall(text)
+            + JS_TEST_ID.findall(text)
+            + RS_TEST_ID.findall(text)
+        ):
             ids.update(f"AC-{n}" for n in ID_NUMBER.findall(run))
     return ids
 
@@ -531,6 +537,14 @@ def _tool(root: Path, relative: str, on_path: str | None = None) -> str | None:
     return shutil.which(on_path) if on_path else None
 
 
+def _clippy_command(root: Path) -> tuple[list[str] | None, str]:
+    """Return the clippy command when the project configures disallowed items."""
+    if not any((root / f).is_file() for f in ("clippy.toml", ".clippy.toml")):
+        return None, "no clippy.toml in the project"
+    command = ["cargo", "clippy", "--offline", "--all-targets", "--", "-D", "warnings"]
+    return (command if shutil.which("cargo") else None), "cargo is not installed"
+
+
 def _boundary_command(name: str, root: Path) -> tuple[list[str] | None, str]:
     """Return the command for a boundary tool, or None with the reason it cannot run."""
     if name == "import-linter":
@@ -552,6 +566,8 @@ def _boundary_command(name: str, root: Path) -> tuple[list[str] | None, str]:
         return ([exe, "--config", str(configs[0]), target] if exe else None), (
             "node_modules/.bin/depcruise is not installed"
         )
+    if name == "clippy":
+        return _clippy_command(root)
     exe = _tool(root, "node_modules/.bin/biome")
     return (
         [exe, "lint", "."] if exe else None
@@ -565,6 +581,7 @@ def boundary_tools(design: Design) -> list[tuple[str, int]]:
         "import-linter": ("import-linter", "lint-imports", "importlinter"),
         "dependency-cruiser": ("dependency-cruiser", "depcruise", "dependency cruiser"),
         "biome": ("biome",),
+        "clippy": ("disallowed-types", "disallowed-methods", "disallowed_types"),
     }
     found: list[tuple[str, int]] = []
     for name, needles in wanted.items():

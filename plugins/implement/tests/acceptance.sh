@@ -281,6 +281,23 @@ rm "$DRIFT/multi/docs/design/cart.md.bak"
 scan_in "$DRIFT/multi"
 check "scan: a TypeScript test named for two criteria covers the second" 0 "$(kinds UNTESTED)"
 
+# Rust: test functions named for criteria
+make_drift_repo "$DRIFT/rust"
+printf 'fn ac_1_ac_2_empty_and_negative() {}\n' >"$DRIFT/rust/tests/acceptance/cart.rs"
+sed -i.bak 's#  - tests/acceptance/test_cart.py#  - tests/acceptance/cart.rs#' "$DRIFT/rust/docs/design/cart.md"
+rm "$DRIFT/rust/docs/design/cart.md.bak"
+scan_in "$DRIFT/rust"
+check "scan: a Rust test named for two criteria covers both" 0 "$(kinds UNTESTED)"
+printf 'fn test_ac_1_only() {}\n' >"$DRIFT/rust/tests/acceptance/cart.rs"
+scan_in "$DRIFT/rust"
+check "scan: a Rust test missing a criterion is UNTESTED" 1 "$(kinds UNTESTED)"
+
+# Rust: clippy boundary is NOT RUN without a clippy.toml, and runs with one
+printf '\nBoundaries use disallowed-types in clippy.\n' >>"$DRIFT/rust/docs/design/cart.md"
+scan_in "$DRIFT/rust"
+check "scan: clippy is NOT RUN without a clippy.toml" true \
+  "$(jq -r '[.not_run[] | select(.tool == "clippy")] | length == 1' <<<"$SCAN_OUT")"
+
 # Status filter
 make_drift_repo "$DRIFT/status"
 sed -i.bak 's/^status: implemented/status: draft/' "$DRIFT/status/docs/design/cart.md"

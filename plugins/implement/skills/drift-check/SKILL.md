@@ -1,7 +1,7 @@
 ---
 name: drift-check
 description: >-
-  Check whether implemented design documents still match the code: a script runs the mechanical checks (missing paths and identifiers, acceptance criteria without a test, boundary contracts), then a read-only reviewer judges only the designs the script flags or whose referenced files changed. Reports differences and edits nothing.
+  Check whether implemented design documents still match the code: a script runs the mechanical checks (missing paths and identifiers, acceptance criteria without a test, boundary contracts), for Python, TypeScript/JavaScript and Rust designs, then a read-only reviewer judges only the designs the script flags or whose referenced files changed. Reports differences and edits nothing.
   Make sure to use this skill whenever the user asks whether their design docs are still accurate, up to date or stale, whether the code has drifted from a design, which designs need updating, or runs /implement:drift-check after a SessionStart message says a check is due, even if they do not say "drift".
   Reviewing a new design belongs to implement:architecture-design, and reviewing a diff is not this skill.
 argument-hint: "[scan-only <base branch>]"
@@ -130,6 +130,8 @@ Recording marks the pass as done and not the drift as resolved, so say that in o
 A path that drops a leading package (`pkg/ports.py` for `src/pkg/ports.py`) still matches.
 - The digest covers the files named by path in the design and the files in `tests:`, and not every file that mentions an identifier.
 - The reviewers share the implementer's model and may share its blind spots [Guessing], and a `CLEAR` verdict does not show the design is right.
+- For Rust, the scanner maps `fn ac_N_...` and `fn test_ac_N_...` to criteria, and runs `cargo clippy --offline --all-targets -- -D warnings` only when the design names `disallowed-types` or `disallowed-methods` and the project has a `clippy.toml`.
+Crate edges in `Cargo.toml` have no scanner check, so the reviewer reads them.
 - The scanner's boundary check runs the project's own tool and reports its output verbatim, so a failure there can come from the code and not from drift.
 
 ## Strict prohibitions

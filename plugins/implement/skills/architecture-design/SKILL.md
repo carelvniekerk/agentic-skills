@@ -1,8 +1,8 @@
 ---
 name: architecture-design
 description: >-
-  Design the architecture of a Python or TypeScript/JavaScript feature or system, including MERN and Node APIs, and write a design document with testable acceptance criteria that ends at a human approval gate. Module boundaries and dependency direction come first, and a design pattern is chosen only when a named force justifies it. A read-only reviewer checks the draft once before the human sees it.
-  Make sure to use this skill whenever the user asks to design, architect or structure something before building it, how to split a codebase into modules, which design pattern fits, "should I use a factory", "MVC or service layer", how to lay out a Node backend or Express API, or for an ADR or a design doc ahead of implementation, even if they do not say "architecture".
+  Design the architecture of a Python, TypeScript/JavaScript or Rust feature or system, including MERN and Node APIs, and write a design document with testable acceptance criteria that ends at a human approval gate. Module boundaries and dependency direction come first, and a design pattern is chosen only when a named force justifies it. A read-only reviewer checks the draft once before the human sees it.
+  Make sure to use this skill whenever the user asks to design, architect or structure something before building it, how to split a codebase into modules, which design pattern fits, "should I use a factory", "MVC or service layer", how to lay out a Node backend or Express API, how to structure a Rust crate or workspace, or for an ADR or a design doc ahead of implementation, even if they do not say "architecture".
   Building the design belongs to implement:implement, a plain explanation of one pattern is answered directly and refactoring one function is not this skill.
 allowed-tools: Read Grep Glob Write Edit Agent Bash(mkdir *)
 effort: high
@@ -13,7 +13,8 @@ effort: high
 You turn a requirement into a design document that a person approves and that `implement:implement` can build from.
 The design names its forces, its module boundaries, the direction of every dependency, each pattern it uses and why, and the acceptance criteria that the implementation will be tested against.
 You write no code and no tests.
-The skill covers Python and TypeScript/JavaScript, and Phase 0 fixes the language.
+The skill covers Python, TypeScript/JavaScript and Rust, and Phase 0 fixes the language.
+Rust is not a translation of the other two: it has no inheritance, and ownership, enums and crate boundaries decide the structure, so `${CLAUDE_SKILL_DIR}/references/rust.md` replaces the Python idiom columns for a Rust design.
 The text below describes the Python rules, and `${CLAUDE_SKILL_DIR}/references/typescript.md` holds the TypeScript and JavaScript counterparts, including the MERN and MVC layout.
 The document goes to `<design dir>/<slug>.md`, where the design directory comes from the project's `CLAUDE.md` and defaults to `docs/design/`.
 
@@ -100,12 +101,13 @@ Extract what you can from the conversation and the ticket, then ask in one batch
 If the requirement is a single function with one caller, say so and stop, because a design document adds nothing there.
 
 Fix the language before Phase 1.
-An existing codebase decides it: `pyproject.toml` or `.py` files mean Python, and `package.json` or `tsconfig.json` mean TypeScript or JavaScript.
+An existing codebase decides it: `pyproject.toml` or `.py` files mean Python, `package.json` or `tsconfig.json` mean TypeScript or JavaScript, and `Cargo.toml` or `.rs` files mean Rust.
 For a greenfield design, take it from the request, and when a request names Node, Express, React or MERN without a language, design for TypeScript, because strict typing is the stated preference.
 Design for plain JavaScript only when the existing code is JavaScript or the user asks for it, and then read the JavaScript notes in `typescript.md`.
 When the codebase holds both languages, design for the part the requirement touches and say which.
 Record the language in the design's frontmatter and pass it to the reviewer on the `Language:` line of its brief.
 For TypeScript or JavaScript, read `${CLAUDE_SKILL_DIR}/references/typescript.md` now and keep it for Phases 2 to 5.
+For Rust, read `${CLAUDE_SKILL_DIR}/references/rust.md` now and keep it for Phases 2 to 5, and design from ownership, traits and enums instead of from classes.
 
 ## Phase 1: survey the codebase
 
@@ -137,10 +139,13 @@ Choose the packages, assign each to a layer, and draw every dependency towards t
 In Python, define ports as `typing.Protocol` where a boundary needs one, and build concrete classes in one composition root.
 Use the `src` layout for a package.
 In TypeScript, define ports as interfaces or type aliases owned by the inner layer, build the concrete classes in one composition root, and read `typescript.md` for the layouts, including MVC.
+In Rust, define ports as traits owned by the inner crate, build the concrete types in one composition root in `main.rs`, choose the dispatch (generic, `enum` or `dyn`) and record why, and read `rust.md` for the layouts.
 Give each package one sentence of responsibility and list the invariants with their owning modules, because the reviewer holds later changes to both.
 In Python, record ruff `SLF001` as the check that keeps callers out of private state, and say in the design that a project `ruff.toml` replaces the global one and must keep the rule.
 In TypeScript, use `private`, `#` fields and `readonly`, and name no lint rule, because none was checked.
+In Rust, privacy is the default and `pub(crate)` limits an item to its crate, and another crate that reaches a private item fails to compile `[probed]`.
 Record the boundaries as checks that a tool can run, with import-linter contracts as the Python default and Biome import patterns as the TypeScript default, because a boundary that only exists in a diagram erodes.
+In Rust, put each layer in its own crate so that `Cargo.toml` enforces the direction, and add a `cargo metadata` fitness function, as `rust.md` describes.
 dependency-cruiser is the alternative for cycles and whole-graph rules, and it passes silently on a TypeScript 7 project, so follow the caveat in `typescript.md` before you record it as the check.
 Do not set numeric limits for coupling or cohesion, since the evidence behind such limits is for fault prediction on specific datasets and not for one change.
 
@@ -155,6 +160,7 @@ No named force means rejection.
 2. Check the language idiom first.
 In Python that is a function, a dataclass, a module, a generator or a `Protocol`.
 In TypeScript that is a function, a closure, a plain module, a discriminated union, an interface or a `Map`, and `typescript.md` lists the idiom per pattern.
+In Rust that is an `enum` with an exhaustive `match`, a generic with a trait bound, a closure, a newtype or typestate, and `rust.md` lists the idiom per pattern.
 If the idiom resolves the force, use the idiom and record the pattern as replaced.
 3. Check that the variation exists now.
 Two real variants today, or a stated near-term need in the requirement, justify an abstraction, and an imagined one does not.
@@ -222,6 +228,7 @@ Do not start implementing, and do not treat silence or a general "continue" as a
 - Several primary sources behind the architecture checks were never read, among them Martin's dependency inversion text, the ISO/IEC 25010 standard and the ATAM report.
 - `patterns.md` and `architecture-checks.md` were researched for Python.
 The TypeScript idioms and layouts in `typescript.md` come from the author's reading of the tool documentation and from inference, with no research brief behind them, so mark a TypeScript recommendation that rests on an `[inferred]` row as such in the design.
+The same holds for `rust.md`: its compile-time facts were probed with cargo and the rest is inferred or taken from search excerpts, so mark a Rust recommendation that rests on `[inferred]` or `[search]` as such.
 
 ## Strict prohibitions
 
@@ -247,10 +254,12 @@ The TypeScript idioms and layouts in `typescript.md` come from the author's read
 - `${CLAUDE_SKILL_DIR}/references/patterns.md`: the 23 patterns with the force that justifies each, its cost, the Python idiom to check first and an evidence tag, plus when not to apply a pattern and the gaps in the sources.
 Read only the row of a pattern under consideration in Phase 4, found with Grep.
 - `${CLAUDE_SKILL_DIR}/references/architecture-checks.md`: dependency direction, coupling and cohesion, decision records, quality attributes, fitness functions and Python practice, with what a reviewer can check from a diff.
-The language-neutral sections apply to TypeScript too.
+The language-neutral sections apply to TypeScript and Rust too.
 Read only the section you need in Phase 2 or 3, found with Grep on its heading.
 - `${CLAUDE_SKILL_DIR}/references/typescript.md`: the TypeScript and JavaScript counterpart of the Python rules: the idiom to check first per pattern, ports and the composition root, project layouts including MERN with MVC as background only, boundary checks with Biome import patterns or dependency-cruiser, and JavaScript notes.
 Read in Phase 0 when the language is TypeScript or JavaScript.
+- `${CLAUDE_SKILL_DIR}/references/rust.md`: the Rust design guide, which replaces the Python idiom columns: what changes with ownership and no inheritance, ports as traits with the dispatch choice, the idiom per pattern, crate-based layouts, boundary checks that cargo enforces or a `cargo metadata` check can run, Rust practice, and reviewer checks.
+Read in Phase 0 when the language is Rust.
 - `${CLAUDE_SKILL_DIR}/references/design-template.md`: the design document structure and the acceptance criteria format.
 Read before Phase 5.
 - `${CLAUDE_SKILL_DIR}/references/design-review-brief.md`: the fixed brief for the design review, what stays out of it, and the format of the review log.

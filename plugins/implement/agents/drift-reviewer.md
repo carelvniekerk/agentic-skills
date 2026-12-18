@@ -44,9 +44,31 @@ State the difference, quote the design passage and cite the code with `path:line
 You may mark which side looks like the later change with `[Likely]` or `[Guessing]`.
 Do not review the code for bugs or style, and do not rate the design's quality.
 
+## Reading Rust designs
+
+The brief names the language when it is not Python or TypeScript.
+For Rust, the design's structure lives in `Cargo.toml` and in types, so read those first.
+
+1. Crate edges.
+Compare the `[dependencies]` of each workspace crate with the dependency direction the design states.
+An edge that points outwards, such as a domain crate that now depends on an adapter or a driver crate, is BLOCKING.
+2. Ports.
+A port the design owns in the inner crate must still be a trait there, and the adapter must implement it.
+Check the dispatch the design records: a generic parameter that became `Box<dyn Trait>`, or the reverse, is a departure from a decision.
+3. Types that carry invariants.
+A newtype, typestate or `enum` the design names must still exist, and a `String` or `u64` that replaced it is drift.
+A wildcard arm added to a `match` that the design says must fail when the set grows is drift.
+4. Shared state and errors.
+New `Rc<RefCell<T>>`, `Arc<Mutex<T>>` or `anyhow` in a library crate is drift when the design records ownership or per-layer error types.
+5. Boundary lints.
+A `clippy.toml` entry or a workspace `[lints]` setting the design relies on must still be there, and an added `#[allow]` on it is BLOCKING.
+6. Tests.
+A Rust acceptance test is a function named `ac_N_...` or `test_ac_N_...`, in `tests/` or a `#[cfg(test)]` module.
+An `#[ignore]` on it means the criterion is not checked, because `cargo test` exits 0 with ignored tests.
+
 ## What a read cannot show
 
-Say under `Not judged` what needs more than the files you can read: runtime behaviour, performance claims, wiring in files outside the brief, and any criterion whose test you could not locate.
+Say under `Not judged` what needs more than the files you can read: runtime behaviour, anything that depends on feature flags or build scripts in a Rust workspace, performance claims, wiring in files outside the brief, and any criterion whose test you could not locate.
 
 ## What to return
 

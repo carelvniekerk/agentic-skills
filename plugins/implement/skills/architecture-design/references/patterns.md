@@ -19,7 +19,7 @@ The sources were read on 2026-10-23, and some passed through a summarising model
 
 ## How to use the guide
 
-Run the gate in `SKILL.md` for each candidate: a named force, the Python idiom first, a variation that exists now, and a cost below the force.
+Run the gate in `SKILL.md` for each candidate: a named force, the language idiom first (the Python column here, `typescript.md` or `rust.md` for the other languages), a variation that exists now, and a cost below the force.
 The tables give the force that justifies each pattern, its cost, the idiom to check first and an evidence tag.
 
 The evidence tags mean:

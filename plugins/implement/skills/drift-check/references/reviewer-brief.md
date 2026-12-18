@@ -31,6 +31,9 @@ Decide where this implemented design and the code now disagree: scanner findings
 ## Repository
 <path>
 
+## Language
+<python, typescript, javascript or rust, as the design's frontmatter or the repository says>
+
 ## Design document
 <the design document, verbatim>
 
