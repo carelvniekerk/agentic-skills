@@ -106,7 +106,7 @@ It remembers its last proposal in `.implement/drift-gate.json` and stays quiet f
 `git:pr` offers a scan of the designs the branch touches, and the `git` plugin depends on `implement` for it.
 The pattern guide is paraphrased from open sources, marks its thin rows, and contains no text from the book.
 It needs the `orchestration` plugin for its lookups.
-It also depends on `python-quality` and `nodejs-quality`, so their hooks (secrets guard, fix on write, turn gate) run in every project that installs it.
+It also depends on `python-quality`, `nodejs-quality` and `rust-quality`, so their hooks (secrets guard, fix on write, turn gate) run in every project that installs it.
 
 - **`dreaming`**: captures lessons from your feedback and consolidates Claude Code native auto memory, with no install script and no background process.
 A `UserPromptSubmit` hook reads the end of the transcript and tells the session when you rejected a tool call or interrupted a request in the last turn, or when your prompt holds preference or praise wording.
