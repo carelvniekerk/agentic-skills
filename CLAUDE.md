@@ -31,6 +31,10 @@ agentic-skills/
     ├── python-quality/
     │   ├── .claude-plugin/plugin.json   also declares the ty language server
     │   └── hooks/            hooks.json + the shell scripts it points at
+    ├── rust-quality/
+    │   ├── .claude-plugin/plugin.json   also declares the rust-analyzer language server
+    │   ├── hooks/            hooks.json + the shell scripts it points at
+    │   └── tests/            acceptance.sh
     ├── nodejs-quality/
     │   ├── .claude-plugin/plugin.json
     │   ├── hooks/            hooks.json + the shell scripts it points at
@@ -112,7 +116,7 @@ The authoring meta-skills live in the `meta` plugin like everything else, so the
 
 ---
 
-## The Twenty Plugins
+## The Twenty-One Plugins
 
 | Plugin           | Contains                                                                                                                   | Invoked as                     |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
@@ -124,6 +128,7 @@ The authoring meta-skills live in the `meta` plugin like everything else, so the
 | `research`       | deep-research, external-research, literature-review, source-comparison, eli5, tldr, paper-draft, peer-review, paper-code-audit + 4 agents; depends on `writing`, and the five deliverable skills end in `writing:copyedit` | `/research:deep-research`      |
 | `python-quality` | secrets-guard, fix-on-write, turn-gate hooks + the `uvx ty server` language server (unpinned, so an installed `uv tool` version wins), no skills or agents | nothing; hooks fire on events  |
 | `nodejs-quality` | secrets-guard, fix-on-write, turn-gate: hooks only, no skills or agents                                                     | nothing; hooks fire on events  |
+| `rust-quality`   | secrets-guard, fix-on-write (rustfmt), turn-gate (rustfmt, clippy, rust-analyzer diagnostics) hooks + the `rust-analyzer` language server, no skills or agents | nothing; hooks fire on events  |
 | `chezmoi`        | chezmoi-guard — hook only, no skills or agents                                                                             | nothing; hooks fire on events  |
 | `uv`             | uv-redirect, launch-manifest — hooks only, no skills or agents                                                             | nothing; hooks fire on events  |
 | `orchestration`  | delegate, setup, reply-tldr + 3 Haiku agents (repo-map and call-sites on a code graph, api-docs) + hooks: Bash gate, Stop check, TL;DR gate, session context | `/orchestration:setup`         |

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "rust-quality",
+  "description": "The rust-analyzer language server, and deterministic Rust quality gates as hooks: refuses writes containing private keys, formats every edited file with rustfmt, and blocks the turn until the Rust files changed in it pass rustfmt, clippy and the rust-analyzer diagnostics scan. The language server and all three checks come from rustup (rustup component add clippy rustfmt rust-analyzer). The hooks require jq and never reach the network (cargo runs offline).",
+  "author": {
+    "name": "Carel van Niekerk",
+    "email": "code@carelvniekerk.com",
+    "url": "https://github.com/carelvniekerk"
+  },
+  "homepage": "https://github.com/carelvniekerk/agentic-skills",
+  "repository": "https://github.com/carelvniekerk/agentic-skills",
+  "license": "MIT",
+  "keywords": ["hooks", "rust", "rustfmt", "clippy", "rust-analyzer", "quality-gate", "secrets", "lsp"],
+  "lspServers": {
+    "rust-analyzer": {
+      "command": "rust-analyzer",
+      "extensionToLanguage": {
+        ".rs": "rust"
+      }
+    }
+  }
+}

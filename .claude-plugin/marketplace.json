@@ -63,6 +63,12 @@
       "tags": ["hooks", "nodejs", "typescript", "javascript", "biome", "eslint", "tsc", "quality-gate", "secrets"]
     },
     {
+      "name": "rust-quality",
+      "source": "./plugins/rust-quality",
+      "category": "workflow",
+      "tags": ["hooks", "rust", "rustfmt", "clippy", "rust-analyzer", "lsp", "quality-gate", "secrets"]
+    },
+    {
       "name": "chezmoi",
       "source": "./plugins/chezmoi",
       "category": "configuration",
