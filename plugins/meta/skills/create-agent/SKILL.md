@@ -1,12 +1,14 @@
 ---
 name: create-agent
 description: >-
-  Author, review and debug Claude Code subagents: Markdown agent files under .claude/agents/, ~/.claude/agents/ or a plugin's agents/, and --agents JSON.
+  Author, review and debug Claude Code and Antigravity subagents: Markdown agent files under .claude/agents/, ~/.claude/agents/ or a plugin's agents/, and --agents JSON.
   Make sure to use this skill whenever the user wants an agent or subagent for a task, such as "make a code-reviewer agent", "a subagent that runs the tests" or "an agent to triage CI logs", wants to hand a recurring lookup or review to a cheaper or read-only worker, or asks whether work should be a subagent, a fork, a skill or an agent team.
   Also use it for agent frontmatter (tools, disallowedTools, model, permissionMode, skills, mcpServers, hooks, memory, background, isolation, effort, autoCompactWindow), agents Claude never delegates to or picks wrongly, agents that dump raw output into the main conversation, plugin agents whose fields are ignored, and whole-session agents run with --agent, even if the user does not say "subagent".
   Skills and hooks on their own belong to the sibling create-skill and create-hook skills.
-allowed-tools: Read Write Edit Glob Grep Bash(mkdir *) Bash(ls *) Bash(cat *) Bash(chmod *) Bash(git *) Bash(claude *) Bash(jq *) Bash(uv *) Bash(echo *)
+allowed-tools: Read Write Edit Glob Grep Bash(mkdir *) Bash(ls *) Bash(cat *) Bash(chmod *) Bash(git *) Bash(claude *) Bash(agy plugin validate *) Bash(jq *) Bash(uv *) Bash(echo *)
 effort: high
+disable-model-invocation: false
+disable-slash-command: false
 ---
 
 # Agent author
@@ -22,6 +24,7 @@ Each of those fails silently: a vague description means Claude never delegates, 
 - Stance while authoring
 - Voice of the artefact
 - Companion skills
+- Target harness
 - Phase 0: capture intent
 - Phase 1: choose the location
 - Phase 2: write the agent
@@ -29,7 +32,6 @@ Each of those fails silently: a vague description means Claude never delegates, 
 - Phase 4: iterate
 - Phase 5: distribute
 - Checklist before declaring done
-- Template
 - Strict prohibitions
 - Reference files
 
@@ -60,7 +62,6 @@ With no `tools` field the agent inherits every tool available to subagents, MCP 
 Narrow it explicitly, and remember that a background subagent, the default in interactive sessions, keeps only a reduced set of built-in tools.
 Keep the list to the few tools the job needs, ideally five or fewer and never more than ten, counting each MCP tool, because tool selection gets less reliable as the list grows.
 The ceiling is a house heuristic that Anthropic has not published as a limit.
-The exam guide gives "e.g., 18 instead of 4-5" as an illustration of the problem, and the API docs put the degradation at 30-50 tools and recommend tool search from ten.
 An agent that needs more than ten has too wide a scope, so split it by role.
 3. **Return value.**
 The point of a subagent is to keep verbose working (search results, logs, test output) out of the main conversation and return the conclusion.
@@ -112,17 +113,22 @@ In the agentic-skills marketplace, an agent in the `research` plugin points at `
 
 ## Companion skills
 
-Four sibling skills cover Claude Code's authoring primitives and instruction files, and they ship together in the `meta` plugin:
+The sibling skills in the `meta` plugin are `meta:create-skill` (context loaded into the parent conversation), `meta:create-hook` (deterministic interception of a lifecycle event) and `meta:create-instructions` (instruction files, which are not enforced).
 
-- `meta:create-agent` (this skill): a subagent with its own context window, tool scope and return contract.
-- `meta:create-skill`: context that loads on demand into the parent conversation.
-- `meta:create-hook`: deterministic interception of a lifecycle event.
-- `meta:create-instructions`: CLAUDE.md files and the `.claude/rules/` directory, which Claude Code does not enforce.
-
-When the job needs a sibling primitive, invoke the sibling through the `Skill` tool and hand over what you have gathered (the agent file path, its tool scope, its permission needs), so it does not repeat its own intake.
+When the job needs a sibling primitive, invoke the sibling through the `Skill` tool (in Antigravity, which has none, read `../<name>/SKILL.md` from this skill's folder) and hand over what you have gathered (the agent file path, its tool scope, its permission needs), so it does not repeat its own intake.
 An agent that preloads custom skills through its `skills` field needs `meta:create-skill` for each skill that does not exist yet.
 An agent with a guard or injector needs `meta:create-hook`, and for a plugin agent that hook goes in the plugin's `hooks/hooks.json`, because plugin agents ignore `hooks:` frontmatter.
 A rule that every session and every subagent should see belongs in an instruction file, and `meta:create-instructions` decides whether it goes in CLAUDE.md or a path-scoped rule.
+
+## Target harness
+
+Decide before Phase 0 whether the file is for Claude Code, Antigravity or both.
+Take the first of these that answers: what the user says, then the file being edited or the manifests of the plugin folder it joins (`.claude-plugin/`, `.antigravity-plugin/`, `.gemini-plugin/` or a root `plugin.json`), then the harness you run in (`Read` and `Skill` tools mean Claude Code, `read_file` means Antigravity).
+Markers elsewhere in the repository do not count, and do not ask when one of these answers.
+
+For Claude Code alone, carry on.
+For Antigravity or both, read `${CLAUDE_SKILL_DIR}/references/antigravity.md` first, because it replaces parts of what follows, checklist and prohibitions included.
+If the placeholder CLAUDE_SKILL_DIR appears unexpanded, it stands for the folder holding this `SKILL.md`, and a shell command needs that folder written in full.
 
 ## Phase 0: capture intent
 
@@ -223,7 +229,7 @@ The brief that delegates to it, usually written by a skill, should carry an obje
 If the agent is code that loops on the API or runs on the Agent SDK instead of a Claude Code subagent, read `${CLAUDE_SKILL_DIR}/references/api-loops.md` for `stop_reason` handling, loop limits and structured output.
 
 Read `${CLAUDE_SKILL_DIR}/references/invocation.md` for foreground and background runs, forks, `--agent` sessions, `--agents` JSON, nesting, resuming and disabling agents.
-Read `${CLAUDE_SKILL_DIR}/references/templates.md` for complete example agents.
+Read `${CLAUDE_SKILL_DIR}/references/templates.md` for a starting template and complete example agents.
 
 ## Phase 3: evaluate
 
@@ -282,35 +288,6 @@ When an agent misbehaves after release, read `${CLAUDE_SKILL_DIR}/references/tro
 - [ ] Delegation was tested in fresh sessions with realistic prompts and a near miss, plus a scope test and a return-value check, and the results were reported with their anomalies.
 - [ ] Bundled scripts use `uv run` for Python and are executable.
 
-## Template
-
-```markdown
----
-name: <slug>
-description: <What it does, in one sentence>. Use proactively when <situation>, or when the user asks to <phrase 1> or <phrase 2>.
-tools: Read, Grep, Glob
-model: sonnet
----
-
-You are <role>. Your job is <the task>, and you do not <what is out of scope>.
-
-When invoked:
-
-1. <step>
-2. <step>
-3. <step>
-
-Return:
-
-- <section or field>
-- <section or field>
-
-Keep the result under <N> lines.
-Do not include <raw output to leave out>.
-If <edge case>, say so and stop.
-State any assumption you had to make, because you cannot ask the user.
-```
-
 ## Strict prohibitions
 
 | Prohibited | Reason |
@@ -326,10 +303,11 @@ State any assumption you had to make, because you cannot ask the user.
 
 ## Reference files
 
+- `${CLAUDE_SKILL_DIR}/references/antigravity.md`: Antigravity agent locations, frontmatter, model tiers, tool names and what a shared agent cannot do. Read for an Antigravity or dual target.
 - `${CLAUDE_SKILL_DIR}/references/frontmatter.md`: every frontmatter field, tool filtering, model resolution, permission modes, skills, MCP servers, hooks, memory and isolation.
 Read before setting any field beyond the basics.
 - `${CLAUDE_SKILL_DIR}/references/invocation.md`: how agents are invoked, foreground and background runs, forks, `--agent` and `--agents`, nesting, resume, context at startup and disabling.
-- `${CLAUDE_SKILL_DIR}/references/templates.md`: complete example agents for common jobs.
+- `${CLAUDE_SKILL_DIR}/references/templates.md`: a starting template and complete example agents for common jobs.
 - `${CLAUDE_SKILL_DIR}/references/troubleshooting.md`: agents that never delegate, delegate wrongly, have too much access, flood the parent or ignore fields, plus security review.
 - `${CLAUDE_SKILL_DIR}/references/api-loops.md`: agents built on the API or Agent SDK, with the `stop_reason` table, loop limits, budgets, structured output and where the exam guide and the docs differ.
 Read only when the agent is API or SDK code.

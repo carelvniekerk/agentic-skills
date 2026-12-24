@@ -1,12 +1,14 @@
 ---
 name: create-instructions
 description: >-
-  Author, audit, update and restructure Claude Code instruction files: CLAUDE.md at user, project and subdirectory level, CLAUDE.local.md, and the .claude/rules/ directory with its `paths:` scoping.
-  Make sure to use this skill whenever the user wants to write, tidy, shorten, split or review a CLAUDE.md or a rules file, says the file is too long or that Claude ignores or forgets parts of it, asks whether content belongs in a rule, a skill, a hook or an agent prompt, wants rules that apply only to some files or folders, has user-level and project-level instructions that conflict, or asks how a subagent sees their CLAUDE.md, even if they do not say "rules".
-  For a first draft generated from a fresh codebase the built-in init skill is the starting point, and this skill takes over to review, split and maintain the result.
-  A one-off preference such as "remember that I prefer X" belongs to auto memory, and skills, hooks and subagents on their own belong to the sibling create-skill, create-hook and create-agent skills.
-allowed-tools: Read Write Edit Glob Grep Bash(ls *) Bash(wc *) Bash(git status *) Bash(git diff *) Bash(git log *) Bash(chezmoi managed *) Bash(chezmoi source-path *) Bash(chezmoi diff *)
+  Author, audit, update and restructure Claude Code and Antigravity instruction files: CLAUDE.md at user, project and subdirectory level, CLAUDE.local.md, AGENTS.md, and the .claude/rules/ and .agents/rules/ directories with their scoping (`paths:`).
+  Make sure to use this skill whenever the user wants to write, tidy, shorten, split or review a CLAUDE.md, AGENTS.md or rules file, says the file is too long or that Claude ignores or forgets parts of it, asks whether content belongs in a rule, a skill, a hook or an agent prompt, wants rules that apply only to some files or folders, has user-level and project-level instructions that conflict, or asks how a subagent sees their CLAUDE.md, even if they do not say "rules".
+  The built-in init skill writes a first draft for a fresh codebase, and this skill maintains it.
+  A one-off preference such as "remember that I prefer X" belongs to auto memory, and skills, hooks and subagents belong to create-skill, create-hook and create-agent.
+allowed-tools: Read Write Edit Glob Grep Bash(ls *) Bash(wc *) Bash(git status *) Bash(git diff *) Bash(git log *) Bash(agy plugin validate *) Bash(chezmoi managed *) Bash(chezmoi source-path *) Bash(chezmoi diff *)
 effort: high
+disable-model-invocation: false
+disable-slash-command: false
 ---
 
 # Instruction file author
@@ -18,6 +20,7 @@ Three things fail silently here: a rule that conflicts with another layer is fol
 ## Contents
 
 - Workflow at a glance
+- Target harness
 - What loads, and when
 - Stance while authoring
 - Voice of the artefact
@@ -45,6 +48,16 @@ Instruction file progress:
 - [ ] 4. Files written, then checked with /memory and /context (if a rule does not load, return to 2)
 ```
 
+## Target harness
+
+Decide first whether the file is for Claude Code, Antigravity or both.
+Take the first of these that answers: what the user says, then the file being edited or the manifests of the plugin folder it joins (`.claude-plugin/`, `.antigravity-plugin/`, `.gemini-plugin/` or a root `plugin.json`), then the harness you run in (`Read` and `Skill` tools mean Claude Code, `read_file` means Antigravity).
+Markers elsewhere in the repository do not count, and do not ask when one of these answers.
+
+For Claude Code alone, carry on.
+For Antigravity or both, read `${CLAUDE_SKILL_DIR}/references/antigravity.md` first, because it replaces parts of what follows, checklist and prohibitions included.
+If the placeholder CLAUDE_SKILL_DIR appears unexpanded, it stands for the folder holding this `SKILL.md`, and a shell command needs that folder written in full.
+
 ## What loads, and when
 
 Read `${CLAUDE_SKILL_DIR}/references/loading-behaviour.md` before advising on any split, because the details decide whether a split helps.
@@ -69,6 +82,8 @@ The built-in Explore and Plan agents and any agent with `omitClaudeMd` start wit
 So an instruction for a subagent usually needs no copy in the agent prompt, except for those agents.
 The docs do not say whether `omitClaudeMd` works on a plugin agent, and one probe on Claude Code 2.1.309 found it honoured.
 
+The skills named here as `meta:<name>` are invoked through the `Skill` tool (in Antigravity, which has none, read `../<name>/SKILL.md` from this skill's folder).
+
 ## Stance while authoring
 
 You are an advisor, not an assistant.
@@ -84,7 +99,7 @@ If the request is better served by a hook, a skill, an agent prompt or auto memo
 If you still disagree after three exchanges, say so plainly.
 - Flag load-bearing confidence as `[Likely]` or `[Guessing]`.
 The reference file marks the claims the docs leave open, such as what happens to a `rules/` folder inside a plugin, and you repeat those marks.
-A plugin has no rules component, so instructions that must travel with a plugin go in a skill, or in a `SessionStart` hook that returns `additionalContext`.
+In Claude Code a plugin has no rules component, so instructions that must travel with a plugin go in a skill, or in a `SessionStart` hook that returns `additionalContext`.
 - List the judgement calls you made, and surface anything off: a file over its budget, a rule that matches no file, an instruction nothing can enforce.
 
 ## Voice of the artefact
@@ -216,5 +231,6 @@ Delete any section the project does not need.
 
 ## Reference files
 
+- `${CLAUDE_SKILL_DIR}/references/antigravity.md`: Antigravity locations, rule frontmatter, limits and sharing text between the two harnesses. Read for an Antigravity or dual target.
 - `${CLAUDE_SKILL_DIR}/references/loading-behaviour.md`: what loads at launch and on demand, the `paths:` rules, subagent inheritance, plugin limits, size limits, diagnostics and the claims the docs leave open.
 Read before advising on a split or a conflict.

@@ -79,7 +79,8 @@ See [Guard hooks](#guard-hooks) below.
 - **`orchestration`** — three read-only Haiku subagents for lookups (two of them query a local [Graphicle](https://github.com/Graphicle-AI/graphicle) code graph and check it against the source), a `delegate` skill that tells the main session when to use them, a `reply-tldr` skill that writes a short summary of a long reply, a `setup` skill that writes the main and advisor models, the Flightdeck options and the CLAUDE.md rules into your own files, and hooks: a Sonnet gate on six risky Bash command families, a Sonnet Stop check and a command-only TL;DR gate that adds a note when a long reply has no summary.
 See [`plugins/orchestration/README.md`](./plugins/orchestration/README.md).
 
-- **`meta`** — authoring workflows for Claude Code skills, hooks, subagents and instruction files (CLAUDE.md and `.claude/rules/`).
+- **`meta`** — authoring workflows for Claude Code skills, hooks, subagents and instruction files (CLAUDE.md and `.claude/rules/`), and their Antigravity equivalents.
+  It also installs in Antigravity, with `agy plugin install plugins/meta` from a checkout of this repository.
 Each runs a draft, test, review and iterate loop against the current reference docs and delegates to its siblings when a job needs more than one primitive.
 Inside a plugin marketplace repository they follow the `plugins/<plugin>/` layout; elsewhere they default to personal or project scope.
 See [Guard hooks](#guard-hooks) below.

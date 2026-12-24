@@ -1,12 +1,14 @@
 ---
 name: create-skill
 description: >-
-  Author, review, evaluate and improve Claude Code skills: SKILL.md files, their references/ and scripts/, and the plugins and marketplace entries that ship them.
+  Author, review, evaluate and improve Claude Code and Antigravity skills: SKILL.md files, their references/ and scripts/, and the plugins and marketplace entries that ship them.
   Make sure to use this skill whenever the user wants to write, edit, review, split, rename or debug a skill or a SKILL.md, turn a workflow or a repeated prompt into a skill, says "add a skill for X", "make this a skill" or "why does my skill not fire", or has a skill that triggers too often, not at all or only when named, even if they do not say "skill".
   Also use it for skill frontmatter, descriptions that are too long or cut off in the listing, skillOverrides and the listing budget, instructions lost after compaction, packaging skills in a plugin (plugin.json, marketplace.json, claude plugin validate) and trigger evals with claude plugin eval.
   Hooks and subagents on their own belong to create-hook and create-agent.
-allowed-tools: Read Write Edit Glob Grep Bash(mkdir *) Bash(ls *) Bash(cat *) Bash(git *) Bash(claude *) Bash(uv *)
+allowed-tools: Read Write Edit Glob Grep Bash(mkdir *) Bash(ls *) Bash(cat *) Bash(git *) Bash(claude *) Bash(agy plugin validate *) Bash(uv *)
 effort: high
+disable-model-invocation: false
+disable-slash-command: false
 ---
 
 # Skill author
@@ -21,6 +23,7 @@ The deliverable is a `SKILL.md`, plus any supporting files, that triggers on the
 - Stance while authoring
 - Voice of the artefact
 - Companion skills
+- Target harness
 - Phase 0: capture intent
 - Phase 1: choose location
 - Phase 2: write the skill (including degrees of freedom)
@@ -109,10 +112,20 @@ Four sibling skills cover Claude Code's authoring primitives and instruction fil
 - `meta:create-agent`: a subagent with its own context window, tool scope and return contract.
 - `meta:create-instructions`: CLAUDE.md files and the `.claude/rules/` directory, which Claude Code does not enforce.
 
-When the job needs a sibling primitive, invoke the sibling through the `Skill` tool and hand over what you have already gathered, so it does not repeat its own intake.
+When the job needs a sibling primitive, invoke the sibling through the `Skill` tool (in Antigravity, which has none, read `../<name>/SKILL.md` from this skill's folder) and hand over what you have already gathered, so it does not repeat its own intake.
 A skill that bundles a hook in its `hooks:` frontmatter needs `meta:create-hook` for the hook.
 A skill that wraps a subagent needs `meta:create-agent`, and the agent can preload this skill through its own `skills` field.
 A request that is really about where an instruction should live, or about a CLAUDE.md that is too long or contradicts another layer, belongs to `meta:create-instructions`.
+
+## Target harness
+
+Decide before Phase 0 whether the file is for Claude Code, Antigravity or both.
+Take the first of these that answers: what the user says, then the file being edited or the manifests of the plugin folder it joins (`.claude-plugin/`, `.antigravity-plugin/`, `.gemini-plugin/` or a root `plugin.json`), then the harness you run in (`Read` and `Skill` tools mean Claude Code, `read_file` means Antigravity).
+Markers elsewhere in the repository do not count, and do not ask when one of these answers.
+
+For Claude Code alone, carry on.
+For Antigravity or both, read `${CLAUDE_SKILL_DIR}/references/antigravity.md` first, because it replaces parts of what follows, checklist and prohibitions included.
+If the placeholder CLAUDE_SKILL_DIR appears unexpanded, it stands for the folder holding this `SKILL.md`, and a shell command needs that folder written in full.
 
 ## Phase 0: capture intent
 
@@ -329,6 +342,7 @@ allowed-tools: Read Grep
 
 ## Reference files
 
+- `${CLAUDE_SKILL_DIR}/references/antigravity.md`: Antigravity paths, frontmatter, limits, plugin layout and one plugin for both harnesses. Read for an Antigravity or dual target.
 - `${CLAUDE_SKILL_DIR}/references/frontmatter.md`: every frontmatter field, string substitutions, the portability rule, invocation control and reserved names.
 Read before setting any field beyond the basics.
 - `${CLAUDE_SKILL_DIR}/references/advanced-features.md`: dynamic context injection, forked subagents, `paths`, tool restriction, frontmatter hooks and `ultrathink`.

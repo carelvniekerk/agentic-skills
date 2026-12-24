@@ -17,7 +17,8 @@ Symptoms after a hook is in place, their usual causes and the fix for each, foll
 ## The hook never fires
 
 - It is missing from `/hooks`: the JSON is malformed (trailing comma, comment) or in the wrong file.
-In an interactive session, settings hooks also wait for the workspace trust dialog.
+In an interactive session, settings hooks also wait for the workspace trust dialog, while `-p` runs treat the folder as trusted.
+Claude Code watches settings files and normally picks up edits without a restart.
 - It is listed but never runs:
   - the matcher is case-sensitive, so `bash` matches nothing;
   - `mcp__server` matches no tool, so write `mcp__server__.*`, and use `mcp__plugin_<plugin>_<server>__.*` for a plugin's server;

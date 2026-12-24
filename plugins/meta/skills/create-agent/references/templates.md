@@ -5,6 +5,7 @@ Adapt the description to the user's phrasing, keep the return contract, and run 
 
 ## Contents
 
+- Starting template
 - Read-only codebase explorer
 - Log and test-output triage
 - Code reviewer with memory
@@ -13,6 +14,35 @@ Adapt the description to the user's phrasing, keep the return contract, and run 
 - Browser tester with an inline MCP server (project scope)
 - Plugin agent with read-only scope
 - Whole-session agent
+
+## Starting template
+
+```markdown
+---
+name: <slug>
+description: <What it does, in one sentence>. Use proactively when <situation>, or when the user asks to <phrase 1> or <phrase 2>.
+tools: Read, Grep, Glob
+model: sonnet
+---
+
+You are <role>. Your job is <the task>, and you do not <what is out of scope>.
+
+When invoked:
+
+1. <step>
+2. <step>
+3. <step>
+
+Return:
+
+- <section or field>
+- <section or field>
+
+Keep the result under <N> lines.
+Do not include <raw output to leave out>.
+If <edge case>, say so and stop.
+State any assumption you had to make, because you cannot ask the user.
+```
 
 ## Read-only codebase explorer
 

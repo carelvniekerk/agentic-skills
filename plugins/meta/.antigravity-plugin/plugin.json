@@ -1,0 +1,12 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "meta",
+  "displayName": "Meta authoring",
+  "version": "1.0.0",
+  "description": "Authoring workflows for agent primitives: skills, subagents, hooks and instruction files (CLAUDE.md, AGENTS.md and rules) for Claude Code, Antigravity or both.",
+  "author": { "name": "Carel van Niekerk", "email": "code@carelvniekerk.com" },
+  "homepage": "https://github.com/carelvniekerk/agentic-skills",
+  "repository": "https://github.com/carelvniekerk/agentic-skills",
+  "license": "MIT",
+  "keywords": ["skills", "hooks", "agents", "instructions", "authoring"]
+}

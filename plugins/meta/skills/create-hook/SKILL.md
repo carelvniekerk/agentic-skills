@@ -1,12 +1,14 @@
 ---
 name: create-hook
 description: >-
-  Author, review and debug Claude Code hooks: entries under `hooks` in settings.json, a plugin's hooks/hooks.json, or skill and agent frontmatter.
-  Make sure to use this skill whenever the user wants something to happen automatically on a Claude Code event, such as blocking or rewriting a command, formatting or linting files after edits, injecting context at session start, notifying when Claude finishes, auditing config changes, or enforcing a rule Claude keeps forgetting (for example "run the formatter after every edit"), or names an event such as PreToolUse, PostToolUse, Stop, SessionStart, UserPromptSubmit or PreSkillShellCommand.
+  Author, review and debug Claude Code and Antigravity hooks: `hooks` in settings.json, hooks.json files, or skill and agent frontmatter.
+  Make sure to use this skill whenever the user wants something to happen automatically on an agent event, such as blocking or rewriting a command, formatting or linting files after edits, injecting context at session start, notifying when Claude finishes, auditing config changes, or enforcing a rule Claude keeps forgetting (for example "run the formatter after every edit"), or names an event such as PreToolUse, PostToolUse, Stop, SessionStart, UserPromptSubmit or PreSkillShellCommand.
   Also use it when a hook does not fire, does not block, loops or breaks JSON parsing, and for matcher and `if` patterns, exit codes, permissionDecision, additionalContext, onFailure and the choice between command, http, mcp_tool, prompt and agent hooks, even if the user does not say "hook".
   Skills and subagents on their own belong to the sibling create-skill and create-agent skills.
 effort: high
-allowed-tools: Read Write Edit Glob Grep Bash(jq *) Bash(chmod *) Bash(mkdir *) Bash(ls *) Bash(cat *) Bash(git *) Bash(claude *) Bash(uv *) Bash(echo *) Bash(printf *) Bash(bash *)
+disable-model-invocation: false
+disable-slash-command: false
+allowed-tools: Read Write Edit Glob Grep Bash(jq *) Bash(chmod *) Bash(mkdir *) Bash(ls *) Bash(cat *) Bash(git *) Bash(claude *) Bash(agy plugin validate *) Bash(uv *) Bash(echo *) Bash(printf *) Bash(bash *)
 ---
 
 # Hook author
@@ -22,6 +24,7 @@ A hook that exits 0 when it should exit 2 looks exactly like a working hook, so 
 - Stance while authoring
 - Voice of the hook's text
 - Companion skills
+- Target harness
 - Phase 0: capture intent
 - Phase 1: choose the event
 - Phase 2: choose the location
@@ -98,16 +101,21 @@ Write it in British English, in plain sentences in the active voice, with no em-
 
 ## Companion skills
 
-Four sibling skills cover Claude Code's authoring primitives and instruction files, and they ship together in the `meta` plugin:
+The sibling skills in the `meta` plugin are `meta:create-skill` (context loaded into the parent conversation), `meta:create-agent` (a subagent with its own context and tools) and `meta:create-instructions` (instruction files, which are not enforced).
 
-- `meta:create-hook` (this skill): deterministic interception of a lifecycle event.
-- `meta:create-skill`: context that loads on demand into the parent conversation.
-- `meta:create-agent`: a subagent with its own context window, tool scope and return contract.
-- `meta:create-instructions`: CLAUDE.md files and the `.claude/rules/` directory, which Claude Code does not enforce.
-
-When the job needs a sibling primitive, invoke the sibling through the `Skill` tool and hand over what you have gathered (event, matcher, `if`, decision contract, handler type), so it does not repeat its own intake.
+When the job needs a sibling primitive, invoke the sibling through the `Skill` tool (in Antigravity, which has none, read `../<name>/SKILL.md` from this skill's folder) and hand over what you have gathered (event, matcher, `if`, decision contract, handler type), so it does not repeat its own intake.
 A hook packaged in a skill's `hooks:` frontmatter needs `meta:create-skill` for the wrapping `SKILL.md`.
 A hook scoped to a subagent needs `meta:create-agent`, but a plugin agent ignores `hooks:` frontmatter, so a plugin's agent-specific hook goes in `hooks/hooks.json` with a `SubagentStart` or tool matcher instead.
+
+## Target harness
+
+Decide before Phase 0 whether the file is for Claude Code, Antigravity or both.
+Take the first of these that answers: what the user says, then the file being edited or the manifests of the plugin folder it joins (`.claude-plugin/`, `.antigravity-plugin/`, `.gemini-plugin/` or a root `plugin.json`), then the harness you run in (`Read` and `Skill` tools mean Claude Code, `read_file` means Antigravity).
+Markers elsewhere in the repository do not count, and do not ask when one of these answers.
+
+For Claude Code alone, carry on.
+For Antigravity or both, read `${CLAUDE_SKILL_DIR}/references/antigravity.md` first, because it replaces parts of what follows, checklist and prohibitions included.
+If the placeholder CLAUDE_SKILL_DIR appears unexpanded, it stands for the folder holding this `SKILL.md`, and a shell command needs that folder written in full.
 
 ## Phase 0: capture intent
 
@@ -166,8 +174,6 @@ Read `${CLAUDE_SKILL_DIR}/references/events.md` for what each event's matcher fi
 When the working repository is a plugin marketplace (it has `.claude-plugin/marketplace.json` at the root), a requested hook becomes a plugin: `plugins/<plugin>/hooks/hooks.json` plus its scripts, referenced through the `CLAUDE_PLUGIN_ROOT` placeholder.
 A skill's frontmatter hook stays registered for the rest of the session once the skill has run, so it suits a rule the skill switches on, and `once: true` removes it after its first successful run.
 A subagent's frontmatter hook is removed when the subagent finishes, but a plugin agent ignores `hooks:` frontmatter, so plugin hooks always go in `hooks/hooks.json`.
-Claude Code watches settings files and normally picks up edits without a restart.
-In an interactive session, settings hooks wait until the workspace trust dialog is accepted, while `-p` runs treat the folder as trusted.
 
 ## Phase 3: write the configuration
 
@@ -329,6 +335,7 @@ When a hook misbehaves after release, read `${CLAUDE_SKILL_DIR}/references/troub
 
 ## Reference files
 
+- `${CLAUDE_SKILL_DIR}/references/antigravity.md`: Antigravity hook locations, events, payloads, fail-open behaviour and one hook for both harnesses. Read for an Antigravity or dual target.
 - `${CLAUDE_SKILL_DIR}/references/events.md`: the event catalogue, what each matcher filters, events that ignore matchers, and input fields per event.
 - `${CLAUDE_SKILL_DIR}/references/handlers.md`: command, http, mcp_tool, prompt and agent handlers, environment variables, `async`, `CLAUDE_ENV_FILE`, combining handlers, script skeletons and frontmatter hooks.
 - `${CLAUDE_SKILL_DIR}/references/decisions.md`: exit 2 per event, JSON output fields, `PreToolUse` and `PermissionRequest` specifics, `updatedToolOutput` and `additionalContext`.
@@ -336,3 +343,4 @@ Read before writing any handler that returns JSON.
 - `${CLAUDE_SKILL_DIR}/references/templates.md`: complete configurations for common hooks.
 - `${CLAUDE_SKILL_DIR}/references/troubleshooting.md`: hooks that never fire, do not block, error, loop or break JSON, plus security review.
 - `${CLAUDE_SKILL_DIR}/assets/acceptance-template.sh`: a stdin acceptance test for `PreToolUse` command hooks.
+- `${CLAUDE_SKILL_DIR}/assets/acceptance-template-antigravity.sh`: the same test for Antigravity `run_command` hooks.

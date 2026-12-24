@@ -86,6 +86,9 @@ The same definition can therefore resolve to different tools in the foreground a
 - `Skill` in `tools` allows runtime skill invocation, which is separate from preloading with `skills`.
 Omit `Skill` or disallow it to stop the agent invoking skills.
 
+Keep the list short.
+The exam guide gives "e.g., 18 instead of 4-5" as an illustration of too many tools, and the API docs put the degradation at 30-50 tools and recommend tool search from ten.
+
 ## Model resolution
 
 Claude Code picks the model from the first of these that is set:

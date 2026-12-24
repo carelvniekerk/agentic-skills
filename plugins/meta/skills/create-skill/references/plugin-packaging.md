@@ -12,6 +12,7 @@ Read this when the working repository has `.claude-plugin/marketplace.json` at i
 - Validation and installation
 - Distribution scopes
 - Notes for the agentic-skills repository
+- Antigravity
 
 ## Plugin layout
 
@@ -112,3 +113,8 @@ Pick the narrowest scope that works.
 Enable it under `/plugin`, then **Marketplaces**.
 - Add each new plugin to the plugin tables in `CLAUDE.md` and `README.md`.
 - Write skills with one sentence per line in the source, and finish any skill that touches git, the filesystem or a remote service with a strict prohibitions table.
+
+## Antigravity
+
+A plugin that also targets Antigravity needs a second manifest, `.antigravity-plugin/plugin.json`, which does set `version`.
+Read `antigravity.md` beside this file for the layout and `agy plugin validate`.

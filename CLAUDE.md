@@ -138,7 +138,7 @@ The authoring meta-skills live in the `meta` plugin like everything else, so the
 | `uv`             | uv-redirect, launch-manifest — hooks only, no skills or agents                                                             | nothing; hooks fire on events  |
 | `design`         | find-design: searches the user's own DESIGN.md systems in `references/systems/`, then VoltAgent/awesome-design-md on GitHub (MIT, read from raw.githubusercontent.com), shows a numbered list and copies the pick to `DESIGN.md` in the project root, asking before it overwrites one. Skill only, no agents or hooks. Needs `uv`; the GitHub search falls back to the local files when the network is blocked | `/design:find-design`          |
 | `orchestration`  | delegate, setup, reply-tldr + 3 Haiku agents (repo-map and call-sites on a code graph, api-docs) + hooks: Bash gate, Stop check, TL;DR gate, session context | `/orchestration:setup`         |
-| `meta`           | create-skill, create-hook, create-agent, create-instructions                                                               | `/meta:create-skill`           |
+| `meta`           | create-skill, create-hook, create-agent, create-instructions. Each also authors for Google Antigravity from its `references/antigravity.md`, and the plugin carries `.antigravity-plugin/plugin.json` so `agy` can install it | `/meta:create-skill`           |
 | `implement`      | ticket, architecture-design, implement, drift-check + 4 read-only reviewer agents (tests, code, architecture, drift) + hooks: test lock, SessionStart drift gate; depends on `orchestration`, `python-quality`, `nodejs-quality` and `rust-quality` | `/implement:ticket`, `/implement:architecture-design` |
 | `dreaming`       | dream, note, retro + 1 agent (dreamer, writes only to a staging directory) + hooks: SessionStart gate that starts the agent in the current session, UserPromptSubmit nudge after a rejection, an interrupt or preference wording, PreToolUse staging guard. note records a lesson with a recurrence count; dream weighs the counts and works on native auto memory, the project's CLAUDE.md and `.claude/rules/`, and the global `~/.claude/CLAUDE.md`, applies the changes without a question, commits them and pushes where a remote exists, and asks first only about deletions and the global file. retro (run when the user or `code-projects:retro` asks) reads a finished session and writes environment findings to `memory/retro/` with a recurrence count and no `MEMORY.md` pointer; dream shows the ones seen in two or more sessions as a setup-changes section, advice only | `/dreaming:dream`, `/dreaming:note`, `/dreaming:retro` |
 | `desktop-dreamer` | dream, note, retro: dream backs up the desktop app's memory store to a text file, then consolidates it and restores it on request. note: records a lesson from the user's feedback under `/notes/` with a recurrence count that dream weighs. Skill only, no agents or hooks, and whether the desktop app runs plugin hooks is unverified, so note fires from its description and a standing instruction in the user's preferences. retro (user-invoked) records environment findings from the current chat under `/retro/`, and dream shows recurring ones as setup changes, advice only. dream also suggests changes to the user's instructions from recurring notes: it writes `/preferences.md` only on its own approval and gives wording for the app's personal preferences and CLAUDE.md files without writing them. Needs the `mcp__memory__` tools, so it does not work in the CLI | `/desktop-dreamer:dream`, `/desktop-dreamer:note`, `/desktop-dreamer:retro` |
@@ -266,6 +266,16 @@ The `skills/` and `agents/` directories are discovered automatically — do not 
 With no version set, Claude Code falls back to the git commit SHA, so every push propagates to installed copies on the next update.
 Adding an explicit `version` pins the plugin to that string and installs stop updating until you bump it.
 `claude plugin validate` warns about the missing field; that warning is expected and intentional here.
+
+---
+
+## Antigravity
+
+`meta` also installs in Google Antigravity, and is the only plugin that does so far.
+A plugin for both carries `.antigravity-plugin/plugin.json` with a `version` beside `.claude-plugin/plugin.json`, and Antigravity reads the former.
+Its skills state the frontmatter of both harnesses, `disable-slash-command` and `disable-model-invocation` included, so that either behaves as intended.
+Antigravity cannot use this repository's `marketplace.json`, so install from a path with `agy plugin install plugins/<name>`, and validate with `agy plugin validate plugins/<name>`.
+Do not install a Claude-only plugin into Antigravity: the conversion reports success while hooks and agents change behaviour or drop out.
 
 ---
 
