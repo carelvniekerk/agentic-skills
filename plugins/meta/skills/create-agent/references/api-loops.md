@@ -78,7 +78,7 @@ A retry that appends the specific validation error helps with format and structu
 ## Where the exam guide and the docs differ
 
 The exam guide teaches `tool_choice` `any` and forced selection as the way to guarantee structured output.
-The define-tools page says `any` and `tool` return a 400 on Claude Opus 5.5, Sonnet 5.5, Fable 5.1 and Mythos 5.1, and that they are unsupported with manual extended thinking.
+The define-tools page says `any` and `tool` return a 400 on Claude Fable 5.2, Fable 5.1, Mythos 5.2, Mythos 5.1, Opus 5.6, Opus 5.5, Sonnet 5.6 and Sonnet 5.5, and that they are unsupported with manual extended thinking.
 The documented replacement is `auto` with `strict: true`, or `output_config.format`.
 Forcing a tool also skips thinking on every model that accepts it.
 For the models in this repository's sessions, follow the docs.

@@ -201,7 +201,7 @@ Every line is a recurring token cost, so drop narration and general background.
 A hook runs whether or not Claude follows the skill, and a hook in the skill's `hooks:` frontmatter stays with the skill.
 Prompt instructions alone have a non-zero failure rate, which is why Anthropic's exam guide uses a programmatic check for something like identity verification before a financial operation.
 - **Do not tell a model to force a tool call for structured output.**
-On Opus 5.5, Sonnet 5.5, Fable 5.1 and Mythos 5.1 the API rejects `tool_choice` `any` and `tool` with a 400, and the documented replacement is `strict: true` on the tool or `output_config.format`.
+On Fable 5.2, Fable 5.1, Mythos 5.2, Mythos 5.1, Opus 5.6, Opus 5.5, Sonnet 5.6 and Sonnet 5.5 the API rejects `tool_choice` `any` and `tool` with a 400, and the documented replacement is `strict: true` on the tool or `output_config.format`.
 This matters only to a skill that writes API code or prompts, and the source is the API define-tools page, since the exam guide still teaches forcing.
 - **State the contract** when the skill could surprise the user: what it produces, what it does not do, and its fallback for edge cases.
 
