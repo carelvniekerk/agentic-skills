@@ -174,6 +174,29 @@ check "tldr-gate: ORCHESTRATION_TLDR_MIN_WORDS lowers the threshold" Stop "$(jq 
 out=$(gate "$d" "$(stop_input m2 false "$(words 200)")" ORCHESTRATION_TLDR_MIN_WORDS=lots)
 check "tldr-gate: a bad threshold falls back to the default" "" "$out"
 
+# Delegated T3 Code sessions: the parent reads the reply, so no note.
+d=$(fresh)
+marker='[T3 Code: the agent in T3 thread "abc" sent this message, not the user.]'
+# transcript <name> <jq content expression>: a one-prompt transcript after a meta entry
+transcript() {
+  {
+    jq -cn '{type: "user", isMeta: true, message: {content: "meta"}}'
+    jq -cn --arg m "$marker" "{type: \"user\", message: {content: $2}}"
+  } >"$TLDR_DATA/$1"
+  printf '%s' "$TLDR_DATA/$1"
+}
+# with_transcript <session> <path>
+with_transcript() { stop_input "$1" false "$long" | jq -c --arg t "$2" '.transcript_path = $t'; }
+out=$(gate "$d" "$(with_transcript g1 "$(transcript string.jsonl '($m + " Review this.")')")")
+check "tldr-gate: silent in a delegated session" "" "$out"
+check "tldr-gate: logs the delegated verdict" delegated "$(jq -r '.verdict' "$d/tldr-gate.log")"
+out=$(gate "$d" "$(with_transcript g2 "$(transcript list.jsonl '[{type: "text", text: $m}]')")")
+check "tldr-gate: silent when the delegated prompt is a block list" "" "$out"
+out=$(gate "$d" "$(with_transcript g3 "$(transcript own.jsonl '"Please look at this."')")")
+check "tldr-gate: fires in the user's own session" Stop "$(jq -r '.hookSpecificOutput.hookEventName // empty' <<<"$out")"
+out=$(gate "$d" "$(with_transcript g4 "$TLDR_DATA/missing.jsonl")")
+check "tldr-gate: fires when the transcript cannot be read" Stop "$(jq -r '.hookSpecificOutput.hookEventName // empty' <<<"$out")"
+
 # Fail open: every bad input exits 0 and prints nothing.
 d=$(fresh)
 for stdin in '' 'not json' '[]' '{"broken":' '{"stop_hook_active":false}' '{"last_assistant_message":7}'; do

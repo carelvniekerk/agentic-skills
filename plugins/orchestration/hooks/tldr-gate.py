@@ -16,6 +16,8 @@ Rules, in order, with the verdict each one logs:
     summary   a TL;DR, summary or bottom-line label opens or closes the reply
     question  the reply ends in a question, so the user needs to answer it
     cooldown  fewer than three replies since the last note in this session
+    delegated another T3 Code agent opened the session, so its parent reads the
+              reply and a summary after it could replace the report
 Everything else fires.
 
 Settings, read from the environment:
@@ -45,6 +47,7 @@ STATE_MAX_AGE = timedelta(days=7)
 LOG_MAX_BYTES = 262_144
 LOG_KEEP_LINES = 1_000
 EDGE_LINES = 3
+DELEGATED_MARKER = "[T3 Code: the agent in T3 thread "
 
 SWITCH_VAR = "ORCHESTRATION_TLDR"
 MIN_WORDS_VAR = "ORCHESTRATION_TLDR_MIN_WORDS"
@@ -168,6 +171,35 @@ def verdict(
     if replies_since_note is not None and replies_since_note < cooldown:
         return "cooldown"
     return "fire"
+
+
+def is_delegated(transcript: object) -> bool:
+    """Tell whether another T3 Code agent wrote the session's first prompt.
+
+    Args:
+        transcript: The transcript path from the hook input.
+
+    Returns:
+        True when the first typed prompt opens with the T3 Code marker. False
+        when it does not, or when the transcript cannot be read.
+
+    """
+    if not isinstance(transcript, str):
+        return False
+    try:
+        with Path(transcript).open(encoding="utf-8") as handle:
+            for line in handle:
+                entry = json.loads(line)
+                if entry.get("type") != "user" or entry.get("isMeta"):
+                    continue
+                content = entry.get("message", {}).get("content")
+                if isinstance(content, list):
+                    content = "".join(block.get("text", "") for block in content)
+                if content:
+                    return content.startswith(DELEGATED_MARKER)
+    except OSError, ValueError, AttributeError, TypeError:
+        return False
+    return False
 
 
 def note(words: int, cooldown: int) -> str:
@@ -343,6 +375,9 @@ def main(argv: list[str]) -> int:
         replies_since_note=since,
         cooldown=cooldown,
     )
+    # Read the transcript only when a note would otherwise go out.
+    if result == "fire" and is_delegated(payload.get("transcript_path")):
+        result = "delegated"
     fired = result == "fire"
 
     now = datetime.now(tz=UTC).isoformat()
