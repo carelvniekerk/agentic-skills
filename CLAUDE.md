@@ -274,7 +274,12 @@ Adding an explicit `version` pins the plugin to that string and installs stop up
 `meta` also installs in Google Antigravity, and is the only plugin that does so far.
 A plugin for both carries `.antigravity-plugin/plugin.json` with a `version` beside `.claude-plugin/plugin.json`, and Antigravity reads the former.
 Its skills state the frontmatter of both harnesses, `disable-slash-command` and `disable-model-invocation` included, so that either behaves as intended.
-Antigravity cannot use this repository's `marketplace.json`, so install from a path with `agy plugin install plugins/<name>`, and validate with `agy plugin validate plugins/<name>`.
+Antigravity has no custom marketplaces, so `.agents/plugins.json` is its catalogue for this repository: a session opened here loads the plugins named in `include_only` straight from `plugins/`.
+Add a plugin there once it works in Antigravity.
+For every project, the global `~/.gemini/config/plugins.json` (chezmoi-managed) can point at `~/.claude/plugins/marketplaces/agentic-skills/plugins`, which Claude Code keeps up to date.
+Always name the plugins in `include_only`, because a plugin still loaded with an empty list.
+Validate with `agy plugin validate plugins/<name>`.
+Antigravity records which plugins are on in `~/.gemini/config/config.json` under `plugins`, and installed copies in `~/.gemini/config/import_manifest.json`.
 Do not install a Claude-only plugin into Antigravity: the conversion reports success while hooks and agents change behaviour or drop out.
 
 ---

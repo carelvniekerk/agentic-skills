@@ -80,7 +80,7 @@ See [Guard hooks](#guard-hooks) below.
 See [`plugins/orchestration/README.md`](./plugins/orchestration/README.md).
 
 - **`meta`** — authoring workflows for Claude Code skills, hooks, subagents and instruction files (CLAUDE.md and `.claude/rules/`), and their Antigravity equivalents.
-  It also installs in Antigravity, with `agy plugin install plugins/meta` from a checkout of this repository.
+  Antigravity loads it in this repository only, through `.agents/plugins.json`.
 Each runs a draft, test, review and iterate loop against the current reference docs and delegates to its siblings when a job needs more than one primitive.
 Inside a plugin marketplace repository they follow the `plugins/<plugin>/` layout; elsewhere they default to personal or project scope.
 See [Guard hooks](#guard-hooks) below.
