@@ -68,7 +68,6 @@ Read the files you are about to edit yourself, because a Haiku summary can miss 
 After a rename, run one Grep for the old name as the check.
 - Ask for paths, line numbers and one-line findings, never whole files.
 - Do not ask a subagent to edit anything, since all three are read-only.
-The subagents are told not to consult the advisor, so only you do.
 
 ## Gotchas
 

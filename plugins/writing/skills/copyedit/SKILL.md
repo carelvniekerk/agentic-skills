@@ -145,7 +145,9 @@ When the finding is a new actor ("wir bewerten" where the source names none), ke
 A finding about a number, a negation, an obligation or a quotation is different: restore the original there.
 Then repeat step 6 and spawn a new reviewer on the corrected file.
 After three rounds without `CLEAR`, stop and hand the open findings to the user, and do not write a report that reads as if the check had passed.
-If the agent cannot be spawned, consult the advisor with the same question, or read the word diff yourself (`git diff --word-diff` or `diff`), and say in the report that the agent did not run.
+If only the `writing:copyedit-reviewer` type is missing, give a `general-purpose` agent on `opus` the same brief and tell it to edit nothing.
+Otherwise read the word diff yourself (`git diff --word-diff` or `diff`).
+In both cases say in the report that the `writing:copyedit-reviewer` agent did not run.
 The reviewer returns findings about changes of meaning and no score.
 Do not score the text with a rubric or ask a model to rate it.
 The acceptance checks are the lint, the comparison, the diff and the reviewer's findings.

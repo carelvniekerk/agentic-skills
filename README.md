@@ -76,7 +76,7 @@ See [Guard hooks](#guard-hooks) below.
 
 - **`uv`** — a hook that refuses `pip install` and `pip uninstall` in a Bash command and names the uv equivalent, and a `UserPromptExpansion` hook that adds the project's launch facts when `/verify`, `/run` or `/run-skill-generator` starts.
 
-- **`orchestration`** — three read-only Haiku subagents for lookups (two of them query a local [Graphicle](https://github.com/Graphicle-AI/graphicle) code graph and check it against the source), a `delegate` skill that tells the main session when to use them, a `reply-tldr` skill that writes a short summary of a long reply, a `setup` skill that writes the main and advisor models, the Flightdeck options and the CLAUDE.md rules into your own files, and hooks: a Sonnet gate on six risky Bash command families, a Sonnet Stop check and a command-only TL;DR gate that adds a note when a long reply has no summary.
+- **`orchestration`** — three read-only Haiku subagents for lookups (two of them query a local [Graphicle](https://github.com/Graphicle-AI/graphicle) code graph and check it against the source), a `delegate` skill that tells the main session when to use them, a `reply-tldr` skill that writes a short summary of a long reply, a `setup` skill that writes the main model, the Flightdeck options and the CLAUDE.md rules into your own files, and hooks: a Sonnet gate on six risky Bash command families, a Sonnet Stop check and a command-only TL;DR gate that adds a note when a long reply has no summary.
 See [`plugins/orchestration/README.md`](./plugins/orchestration/README.md).
 
 - **`meta`** — authoring workflows for Claude Code skills, hooks, subagents and instruction files (CLAUDE.md and `.claude/rules/`), and their Antigravity equivalents.

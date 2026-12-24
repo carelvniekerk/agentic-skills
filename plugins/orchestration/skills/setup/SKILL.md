@@ -1,13 +1,13 @@
 ---
 name: setup
-description: Configure the parts of the orchestration setup that live outside the plugin. Asks which main model and which advisor model to use and writes them to ~/.claude/settings.json, adds Flightdeck as a marketplace and plugin with its options when it is missing, appends the Advisor and Delegation rules to ~/.claude/CLAUDE.md, and offers to remove old manual copies of the router hook and agents. Use after installing orchestration, or when the user says "set up model split", "set the advisor model", "change my main model" or "add flightdeck".
+description: Configure the parts of the orchestration setup that live outside the plugin. Asks which main model to use and writes it to ~/.claude/settings.json, adds Flightdeck as a marketplace and plugin with its options when it is missing, appends the Advisor review and Delegation rules to ~/.claude/CLAUDE.md, and offers to remove old manual copies of the router hook and agents. Use after installing orchestration, or when the user says "set up model split", "set up the advisor review", "change my main model" or "add flightdeck".
 disable-model-invocation: true
 allowed-tools: Read AskUserQuestion Bash(claude --version) Bash(ls *) Bash(jq *) Bash(graphicle --version) Bash(brew info *)
 ---
 
 # Set up the model split
 
-A plugin cannot set `model` or `advisorModel`, and CLAUDE.md is not a plugin component, so this skill makes those edits in the user's own files.
+A plugin cannot set `model`, and CLAUDE.md is not a plugin component, so this skill makes those edits in the user's own files.
 It shows every change as a diff first and writes only after an explicit go.
 It merges into existing files with `Edit`, keeps every line it does not own, and never rewrites a whole file.
 
@@ -15,7 +15,7 @@ It merges into existing files with `Edit`, keeps every line it does not own, and
 
 - Workflow
 - Phase 0: inspect
-- Phase 1: models
+- Phase 1: main model
 - Phase 2: Flightdeck
 - Phase 3: CLAUDE.md rules and read access
 - Phase 4: old copies
@@ -28,10 +28,10 @@ It merges into existing files with `Edit`, keeps every line it does not own, and
 
 ```text
 Setup progress:
-- [ ] 0. Inspected: version, settings.json, CLAUDE.md, old copies, advisor blockers
-- [ ] 1. Models chosen, checked against the pairing table, diff approved, written
+- [ ] 0. Inspected: version, settings.json, CLAUDE.md, old copies, leftovers of the advisor tool
+- [ ] 1. Main model chosen, advisor tool leftovers offered for removal, diff approved, written
 - [ ] 2. Flightdeck marketplace, plugin and options checked, diff approved, written
-- [ ] 3. Advisor and Delegation rules appended, read rule added, diff approved, written
+- [ ] 3. Advisor review and Delegation rules appended, read rule added, diff approved, written
 - [ ] 4. Old manual copies listed, removal approved or skipped
 - [ ] 5. Graphicle checked, and installed only if missing and approved
 - [ ] 6. Report given
@@ -49,25 +49,21 @@ Report these before asking anything:
 
 - A version below 2.1.293.
 Haiku 5.5 subagents need it, so stop and say so.
-- Anything in the `env` block of `settings.json` that turns the advisor off or moves it: `DISABLE_TELEMETRY`, `CLAUDE_CODE_DISABLE_ADVISOR_TOOL`, `ANTHROPIC_BASE_URL`, or a Bedrock, Vertex or Foundry switch.
-The shell environment is not inspected, so say that the check covers the settings file only.
 - Keys that already exist: `model`, `advisorModel`, `statusLine`, `extraKnownMarketplaces`, `enabledPlugins`, `pluginConfigs` and `permissions.allow`.
+- An `advisorModel` key or an `## Advisor` section in `CLAUDE.md`.
+Both belong to the advisor tool, which is deprecated and turns off on 2027-01-05 for Claude subscriptions and Console accounts (<https://code.claude.com/docs/en/advisor>).
+This setup replaces it with a review by a subagent.
 
-## Phase 1: models
+## Phase 1: main model
 
-1. Ask two questions with `AskUserQuestion`: the main model (`sonnet`, `opus`, `haiku` or keep the current value) and the advisor model (`opus`, `fable`, `sonnet` or off).
-Mark the current values as such.
-2. Ask whether to write aliases or pinned IDs.
+1. Ask with `AskUserQuestion` which main model to use: `sonnet`, `opus`, `haiku` or keep the current value.
+Mark the current value as such.
+2. Ask whether to write an alias or a pinned ID.
 Aliases follow Claude Code's current default version, which may be a newer Sonnet or Opus than the one you used last week.
 Pinned IDs give reproducibility.
-3. Read `${CLAUDE_PLUGIN_ROOT}/skills/setup/references/model-pairings.md` and check the pair.
-If the advisor ranks below the main model, say so, explain that Claude Code would not attach it, and ask again.
-Warn about Fable access and usage credits if Fable was chosen.
-4. Show the diff for `model` and `advisorModel`, with "advisor off" meaning the key is removed.
-Ask for approval, then apply with `Edit`.
-
-Aliases are written as given.
-For pinned IDs, confirm them with the user against `/model` first, because the table in the reference is dated.
+Write an alias as given, and confirm a pinned ID with the user against `/model` first.
+3. If `advisorModel` exists, offer to remove the key.
+4. Show the diff, ask for approval, then apply with `Edit`.
 
 ## Phase 2: Flightdeck
 
@@ -79,26 +75,29 @@ This skill never modifies its files and never depends on it.
 If it exists, leave it unchanged, whatever its `autoUpdate` value.
 2. If `enabledPlugins["flightdeck@claude-flightdeck"]` is missing, add it as `true`.
 3. Set these under `pluginConfigs["flightdeck@claude-flightdeck"].options`, keyed by the full plugin ID:
-   - `"architectLabel": "ADVISOR"`.
-   - `"moments": false`, because Flightdeck infers its moment labels from edit and error counts and not from real advisor triggers.
    - `"statusLine": false` only when `settings.json` already defines a `statusLine`.
-   - Leave `architectPattern` at its default `advisor|architect`, which already matches the advisor tool.
-4. Show the combined diff, ask for approval, then apply.
-5. When the marketplace or plugin was newly added, say that declaring them does not install anything.
+4. If the options still hold `"architectLabel": "ADVISOR"` or a `moments` value from the advisor setup, offer to remove them.
+5. Show the combined diff, ask for approval, then apply.
+6. When the marketplace or plugin was newly added, say that declaring them does not install anything.
 Offer to run `claude plugin marketplace add scasella/claude-flightdeck` and `claude plugin install flightdeck@claude-flightdeck`, after checking both commands with `--help`, and ask before running either.
 
 ## Phase 3: CLAUDE.md rules and read access
 
 Append these two sections to `~/.claude/CLAUDE.md`.
+Skip the first when the file already has a rule for an advisor review that also covers sessions without T3 Code, under any heading, and report it as already set.
+If the only such rule applies when the T3 Code tools are available, offer the section for sessions outside T3 Code and say so in its first line.
+If the file has an `## Advisor` section about the advisor tool, offer to remove it.
 If a section with the same heading exists, show the difference against it and keep the user's other lines in it.
 If both are present and identical, report them as already set.
 
 ```markdown
-## Advisor
-- Consult the advisor before committing to a plan that touches more than one module.
-- Consult the advisor when the same error or test failure recurs after one fix attempt.
-- Consult the advisor before declaring a task done.
-- Do not consult the advisor for routine edits, renames or formatting.
+## Advisor review
+- Get a review from a stronger model before committing to a plan that touches more than one module, when an error or test failure recurs after one fix attempt, and before declaring such a task done.
+- Skip routine edits, renames, formatting and work that a code review agent already covers.
+- Use the `Agent` tool with model `opus` and `subagent_type` `Plan`, which has no Edit or Write tool.
+A delegated agent does its own task and does not apply these rules again.
+- The reviewer sees only the brief. Put in it the request word for word, the plan, the files read with line numbers, what was ruled out and what is unverified. Tell the reviewer to read the code itself and change nothing.
+- Do not act on the plan or report the task as done until the review is back. Check its claims, and say where you disagree.
 
 ## Delegation
 - Check every task against the triggers below before your first Grep, Glob, Read or Bash search, and invoke orchestration:delegate first when one applies.
@@ -169,7 +168,7 @@ Say in the report which file was edited and what the guard reported.
 ## Report
 
 List each change as applied, skipped or already set, and name each file touched.
-Add the judgement calls, such as alias versus pinned ID, and anything the checks showed that the user did not ask about, for example an advisor blocker in the `env` block.
+Add the judgement calls, such as alias versus pinned ID, and anything the checks showed that the user did not ask about, for example a leftover `advisorModel` key.
 Say that new settings take effect in a new session, and that the plugin hooks appear under `/hooks`.
 
 ## Strict prohibitions
@@ -186,4 +185,4 @@ Say that new settings take effect in a new session, and that the plugin hooks ap
 | Running `claude plugin install`, `brew install` or `chezmoi apply` without asking | Each changes state outside the files shown |
 | Granting `Read` on more than `~/.claude/CLAUDE.md` | The rule exists for one file, and a wider grant exposes credentials stored under `~/.claude` |
 | Granting an MCP permission for anything but the six Graphicle read tools named in Phase 3, or a whole-server rule for Graphicle | Each grant widens what a background subagent may call without asking, and the server also publishes `graph_link`, which persists edges |
-| Running `graphicle sync`, `graphicle setup` or `graphicle connect` | This skill configures models and permissions, and the `delegate` skill sets each repository up on demand because a setup copies the repository's source text into the Graphicle store |
+| Running `graphicle sync`, `graphicle setup` or `graphicle connect` | This skill configures the model and permissions, and the `delegate` skill sets each repository up on demand because a setup copies the repository's source text into the Graphicle store |
